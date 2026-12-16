@@ -1,0 +1,19 @@
+[Unit]
+Description=BazarBan Admin Panel
+After=network.target
+Wants=network-online.target
+
+[Service]
+WorkingDirectory=/opt/bazarbanai/panel
+Environment=PANEL_PORT=5353
+Environment=PANEL_DB=/opt/bazarbanai/data/bazarban.db
+Environment=ADMIN_USERNAME=mja89
+Environment=ADMIN_PASSWORD=Ma13701372
+Environment=SESSION_SECRET=c329be58efe051c0d345db7c4baff3d2e5efe0b7375fdaaa1df698427f50f9b5
+Environment=BOT_API_SECRET=a1fdb69116cdcc770bf881afc2711631a1a2a4f0dcd5ddc4
+ExecStart=/opt/bazarbanai/venv/bin/python3 /opt/bazarbanai/panel/panel.py
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

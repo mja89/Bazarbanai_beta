@@ -1,0 +1,16 @@
+[Unit]
+Description=BazarBan VIP Telegram Bot (approve/reject)
+After=network.target
+Wants=network-online.target
+
+[Service]
+WorkingDirectory=/opt/bazarbanai/bot
+Environment=VIP_API_BASE=http://localhost:9000
+Environment=TELEGRAM_BOT_TOKEN=8645951671:AAE4SW_Q2RNJgLNsA_ZR1ZLR_WK9DRBUATY
+Environment=VIP_BOT_API_SECRET=a1fdb69116cdcc770bf881afc2711631a1a2a4f0dcd5ddc4
+ExecStart=/opt/bazarbanai/venv/bin/python3 /opt/bazarbanai/bot/notify_bot.py
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

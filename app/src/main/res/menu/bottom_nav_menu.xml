@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item
+        android:id="@+id/nav_dashboard"
+        android:icon="@android:drawable/ic_menu_view"
+        android:title="داشبورد" />
+
+    <item
+        android:id="@+id/nav_iranmarket"
+        android:icon="@drawable/ic_iran_market"
+        android:title="بازار تهران" />
+
+    <item
+        android:id="@+id/nav_crypto"
+        android:icon="@drawable/ic_crypto"
+        android:title="ارز دیجیتال" />
+
+    <item
+        android:id="@+id/nav_forex"
+        android:icon="@drawable/ic_forex"
+        android:title="فارکس" />
+
+    <item
+        android:id="@+id/nav_more"
+        android:icon="@android:drawable/ic_menu_more"
+        android:title="بیشتر" />
+
+</menu>

@@ -1,0 +1,226 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_toolbar_title"
+    android:fillViewport="true"
+    android:scrollbars="none">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="18dp">
+
+        <TextView
+            style="@style/GuideBody"
+            android:text="خطی که با «•» شروع شود = بند عادی" />
+
+        <TextView
+            style="@style/GuideBody"
+            android:text="خطی که با [[TITLE]] شروع شود = عنوان بخش" />
+
+        <TextView
+            style="@style/GuideBody"
+            android:text="خطی که با [[FORMULA]] شروع شود = کادر فرمول (وسطچین و هایلایت)" />
+
+        <TextView
+            style="@style/GuideBody"
+            android:text="خط خالی = فاصلهٔ عمودی" />
+
+        <TextView
+            style="@style/GuideTitle"
+            android:text="۱) استراتژی سیگنال" />
+
+        <TextView
+            style="@style/GuideBody"
+            android:text="سیگنال بر پایهٔ پرایساکشن شکست محدودهٔ ۲۴ ساعته ساخته میشود: اگر قیمت سقف ۲۴ ساعت گذشته را بشکند ⇒ سیگنال خرید، و اگر کف ۲۴ ساعت گذشته را بشکند ⇒ سیگنال فروش." />
+
+        <TextView
+            style="@style/GuideBody"
+            android:text="حد ضرر دقیقاً روی نقطهٔ میانی رنج ۲۴ ساعته قرار میگیرد و ریسک به ریوارد ۱ به ۲ است (حد سود ۱ دو برابر فاصلهٔ حد ضرر)." />
+
+        <TextView
+            style="@style/GuideTitle"
+            android:text="۲) ورود با سفارش لیمیت (ریتست)" />
+
+        <TextView
+            style="@style/GuideBody"
+            android:text="نقطهٔ ورود کمی بالاتر از سقف شکستهشده (برای خرید) یا کمی پایینتر از کف شکستهشده (برای فروش) است؛ پس ورود شما یک سفارش «لیمیت» است که منتظر برگشت (پولبک) قیمت میماند." />
+
+        <TextView
+            style="@style/GuideBody"
+            android:text="تا وقتی قیمت به نقطهٔ ورود نرسیده، وضعیت «در انتظار ورود» است. با رسیدن قیمت به نقطهٔ ورود، وضعیت «فعال» میشود." />
+
+        <TextView
+            style="@style/GuideBody"
+            android:text="پنجرهٔ اول ورود ۴ ساعت است؛ اگر در این مدت وارد نشوید، هر ۲ ساعت تمدید میشود و حداکثر تا ۲۴ ساعت پس از صدور اعتبار دارد. پس از آن سیگنال «منقضی» میشود." />
+
+        <TextView
+            style="@style/GuideBody"
+            android:text="اگر قیمت پیش از رسیدن به نقطهٔ ورود از حد ضرر رد شود، سیگنال باطل و منقضی میشود." />
+
+        <TextView
+            style="@style/GuideTitle"
+            android:text="۳) قانون ابطال: فرار قیمت" />
+
+        <TextView
+            style="@style/GuideBody"
+            android:text="اگر قیمت پیش از لمس نقطهٔ ورود، مستقیماً به حد سود ۱ برسد، سیگنال فوراً «منقضی» میشود و نباید وارد شوید؛ چون هدف بدون پولبک خورده و ادامهٔ حرکت پرخطر است." />
+
+        <TextView
+            style="@style/GuideBody"
+            android:text="قیمت دقیق این ابطال روی خود کارت سیگنال و در بخش «فیلترها» نوشته شده است؛ مثلاً: «ابطال در صورت لمس ۱۰۳.۳۰ قبل از ورود»." />
+
+        <TextView
+            style="@style/GuideTitle"
+            android:text="۴) قانون طلایی حد سود اول: بستن نیمی از حجم" />
+
+        <TextView
+            style="@style/GuideBody"
+            android:text="وقتی قیمت به حد سود ۱ رسید: ۵۰ درصد حجم معامله را در همان قیمت ببندید، حد ضرر را به نقطهٔ ورود ببرید و با ۵۰ درصد باقیمانده ادامه دهید." />
+
+        <TextView
+            style="@style/GuideBody"
+            android:text="مثال: با ۱۰۰ دلار وارد شدید و حد سود ۱ = ۱۱۰. سرمایهٔ شما ۱۱۰ دلار میشود؛ ۵۰ دلار را در ۱۱۰ میفروشید (نصف سود محفوظ) و با ۵۰ دلار ادامه میدهید." />
+
+        <TextView
+            style="@style/GuideBody"
+            android:text="بعد از بستن نیمی، حد ضرر روی نقطهٔ ورود است؛ یعنی دیگر ضرر نمیکنید و فقط ممکن است سود کمی کم شود. اگر قیمت به نقطهٔ ورود برگشت، باقیمانده بسته میشود و شما همان سود قفلشده را نگه میدارید." />
+
+        <TextView
+            style="@style/GuideTitle"
+            android:text="۵) بستن معامله و تایمرها" />
+
+        <TextView
+            style="@style/GuideBody"
+            android:text="حد سود ۲ ⇒ در همان لحظه کل باقیمانده را ببندید." />
+
+        <TextView
+            style="@style/GuideBody"
+            android:text="حد ضرر ⇒ در همان لحظه ببندید و دیگر معامله را نگه ندارید." />
+
+        <TextView
+            style="@style/GuideBody"
+            android:text="اگر حد سود ۱ خورده ولی حد سود ۲ نخورد، تایمر سیگنال به پایان میرسد و باقیمانده با قیمت همان لحظه بسته میشود." />
+
+        <TextView
+            style="@style/GuideBody"
+            android:text="فیوچرز ارز دیجیتال (بازار فعلی): ۱۰ روز پس از ورود، اگر حد سود ۱ نخورده باشد سیگنال به وضعیت «اضطراری» میرود و با قیمت بازار بسته میشود." />
+
+        <TextView
+            style="@style/GuideBody"
+            android:text="پس از خوردن حد سود ۱، مهلت ادامهٔ معامله ۲۰ روز دیگر است." />
+
+        <TextView
+            style="@style/GuideTitle"
+            android:text="۶) سود و ضرر چطور حساب میشود" />
+
+        <TextView
+            style="@style/GuideFormula"
+            android:text="نتیجه = (قیمت حد سود ۱ + قیمت خروج) ÷ (۲ × قیمت ورود) − ۱" />
+
+        <TextView
+            style="@style/GuideBody"
+            android:text="مثال: ورود ۱۰۰، حد سود ۱ = ۱۱۰، حد سود ۲ = ۱۲۰." />
+
+        <TextView
+            style="@style/GuideBody"
+            android:text="بستن کامل در حد سود ۱ ⇒ (۱۱۰+۱۱۰)÷۲۰۰ − ۱ = ۱۰٪" />
+
+        <TextView
+            style="@style/GuideBody"
+            android:text="حد سود ۲ ⇒ (۱۱۰+۱۲۰)÷۲۰۰ − ۱ = ۱۵٪  (میانگین ۱۰٪ و ۲۰٪)" />
+
+        <TextView
+            style="@style/GuideBody"
+            android:text="حد ضرر روی نقطهٔ ورود ⇒ (۱۱۰+۱۰۰)÷۲۰۰ − ۱ = ۵٪  (نصف سود حد سود ۱)" />
+
+        <TextView
+            style="@style/GuideBody"
+            android:text="پایان تایمر در قیمت ۱۰۵ ⇒ (۱۱۰+۱۰۵)÷۲۰۰ − ۱ = ۷.۵٪" />
+
+        <TextView
+            style="@style/GuideTitle"
+            android:text="۷) اهرم" />
+
+        <TextView
+            style="@style/GuideBody"
+            android:text="فیوچرز ارز دیجیتال: اهرم بین ۲ تا ۵ (روی کارت هر سیگنال نوشته شده). سود و ضرر با احتساب اهرم محاسبه میشود؛ پس اهرم بیشتر یعنی سود و ضرر بزرگتر." />
+
+        <TextView
+            style="@style/GuideBody"
+            android:text="اسپات ارز دیجیتال، بازار تهران و فارکس (در صورت فعالشدن سیگنال آنها): بدون اهرم." />
+
+        <TextView
+            style="@style/GuideTitle"
+            android:text="۸) وضعیتهای سیگنال" />
+
+        <TextView
+            style="@style/GuideBody"
+            android:text="در انتظار ورود: قیمت هنوز به نقطهٔ ورود نرسیده است؛ وارد نشوید." />
+
+        <TextView
+            style="@style/GuideBody"
+            android:text="فعال: قیمت به نقطهٔ ورود رسیده و معامله در جریان است." />
+
+        <TextView
+            style="@style/GuideBody"
+            android:text="فعال - حد سود ۱: حد سود ۱ خورده، نیمی از حجم را بستهاید و با نیم دیگر ادامه میدهید." />
+
+        <TextView
+            style="@style/GuideBody"
+            android:text="بسته شد (۵۰٪ در حد سود ۱ + باقیمانده): حد سود ۲ لمس نشد و معامله در زمان مقرر یا روی نقطهٔ ورود بسته شد." />
+
+        <TextView
+            style="@style/GuideBody"
+            android:text="حد سود ۲ / حد ضرر: معامله با سود هدف ۲ یا با ضرر بسته شد." />
+
+        <TextView
+            style="@style/GuideBody"
+            android:text="اضطراری: مهلت سیگنال تمام شد و با قیمت بازار بسته شد." />
+
+        <TextView
+            style="@style/GuideBody"
+            android:text="منقضی / باطل: قیمت هرگز به نقطهٔ ورود نرسید (پایان مهلت، رد شدن حد ضرر پیش از ورود، یا فرار قیمت تا حد سود ۱ پیش از ورود)." />
+
+        <TextView
+            style="@style/GuideTitle"
+            android:text="۹) چند نکتهٔ مهم" />
+
+        <TextView
+            style="@style/GuideBody"
+            android:text="سیگنالهای ما نقطهٔ ورود، حد ضرر و اهداف مشخص دارند؛ لطفاً بدون تغییر و طبق همین سطوح عمل کنید." />
+
+        <TextView
+            style="@style/GuideBody"
+            android:text="بخش «هوشمند هشدار» تحلیل است، نه سیگنال معاملاتی. برای تصمیم خرید و فروش فقط از سیگنالهای همین بخش استفاده کنید." />
+
+        <TextView
+            style="@style/GuideBody"
+            android:text="هیچ سیگنالی که وارد معامله شده باشید از سوابق حذف نمیشود؛ فقط تعیین تکلیف میشود. حذف تنها برای سیگنالهایی است که هرگز وارد نشدند و منقضی شدهاند." />
+
+        <TextView
+            style="@style/GuideBody"
+            android:text="معاملات اهرمی میتوانند در مدت کوتاهی بخش بزرگی از سرمایه را از بین ببرند. اندازهٔ هر معامله را متناسب با تحمل ریسک خودتان انتخاب کنید." />
+
+        <TextView
+            style="@style/GuideBody"
+            android:text="بازار میتواند ناگهان و بدون هشدار برخلاف تحلیل عمل کند؛ هیچ سیگنالی تضمین سود نیست." />
+
+        <Button
+            android:id="@+id/btnClose"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="16dp"
+            android:text="متوجه شدم"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:textColor="#000000"
+            android:gravity="center"
+            android:textAlignment="center"
+            android:backgroundTint="@color/accent" />
+
+    </LinearLayout>
+
+</ScrollView>

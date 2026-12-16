@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <group android:checkableBehavior="single">
+        <item
+            android:id="@+id/nav_dashboard"
+            android:icon="@drawable/ic_nav_home"
+            android:title="داشبورد" />
+        <item
+            android:id="@+id/nav_iran_market"
+            android:icon="@drawable/ic_nav_store"
+            android:title="بازار آزاد تهران" />
+        <item
+            android:id="@+id/nav_crypto"
+            android:icon="@drawable/ic_nav_crypto"
+            android:title="ارز دیجیتال" />
+        <item
+            android:id="@+id/nav_forex"
+            android:icon="@drawable/ic_nav_chart"
+            android:title="فارکس" />
+        <item
+            android:id="@+id/nav_gold"
+            android:icon="@drawable/ic_nav_gold"
+            android:title="طلا و سکه" />
+        <item
+            android:id="@+id/nav_stock"
+            android:icon="@drawable/ic_nav_trend"
+            android:title="بورس تهران" />
+        <item
+            android:id="@+id/nav_currency"
+            android:icon="@drawable/ic_nav_currency"
+            android:title="نرخ ارزها" />
+        <item
+            android:id="@+id/nav_signals"
+            android:icon="@drawable/ic_nav_signal"
+            android:title="@string/vip_signals" />
+        <item
+            android:id="@+id/nav_smart_alert"
+            android:icon="@drawable/ic_nav_brain"
+            android:title="تحلیل دستیار هوشمند" />
+        <item
+            android:id="@+id/nav_messages"
+            android:icon="@drawable/ic_nav_mail"
+            android:title="صندوق پیام" />
+    </group>
+
+    <group android:checkableBehavior="single">
+        <item
+            android:id="@+id/nav_profile"
+            android:icon="@drawable/ic_nav_person"
+            android:title="پروفایل" />
+        <item
+            android:id="@+id/nav_alerts"
+            android:icon="@drawable/ic_nav_bell"
+            android:title="تنظیمات هشدار" />
+        <item
+            android:id="@+id/nav_about"
+            android:icon="@drawable/ic_nav_info"
+            android:title="درباره ما" />
+        <item
+            android:id="@+id/nav_contact"
+            android:icon="@drawable/ic_nav_mail"
+            android:title="تماس با ما" />
+    </group>
+
+</menu>

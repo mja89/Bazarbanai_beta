@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <FrameLayout
+        android:layout_width="112dp"
+        android:layout_height="112dp"
+        android:layout_gravity="center_horizontal">
+
+        <com.google.android.material.progressindicator.CircularProgressIndicator
+            android:id="@+id/pbBrandCircle"
+            android:layout_width="112dp"
+            android:layout_height="112dp"
+            android:layout_gravity="center"
+            app:indicatorColor="@color/gold_light"
+            app:indicatorSize="108dp"
+            app:trackColor="#22F7BB35"
+            app:trackThickness="3dp" />
+
+        <ImageView
+            android:id="@+id/ivBrandIcon"
+            android:layout_width="54dp"
+            android:layout_height="54dp"
+            android:layout_gravity="center"
+            android:contentDescription="بازاربان"
+            android:src="@drawable/logo_bazarban" />
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/tvBrandMessage"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:gravity="center"
+        android:justificationMode="inter_word"
+        android:lineSpacingExtra="3dp"
+        android:maxLines="3"
+        android:textColor="#E9DDB8"
+        android:textSize="13sp" />
+
+    <TextView
+        android:id="@+id/tvBrandDetail"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="5dp"
+        android:gravity="center"
+        android:textColor="@color/text_secondary"
+        android:textSize="11sp"
+        android:visibility="gone" />
+</merge>

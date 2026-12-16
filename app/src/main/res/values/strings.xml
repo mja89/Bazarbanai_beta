@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">بازاربان</string>
+    <string name="welcome_title">خوش آمدید ! 👋</string>
+    <string name="welcome_subtitle">دستیار هوشمند مالی شما</string>
+    <string name="app_subtitle">دستیار هوشمند شما در بازارهای مالی</string>
+    <string name="quick_access">دسترسی سریع</string>
+    <string name="smart_alert">⚡ سیگنال هوشمند </string>
+    <string name="vip_signals">اشتراک VIP</string>
+    <string name="vip_description">فیلترهای تکنیکال + نقطه ورود/خروج/استاپ‌لاس</string>
+    <string name="vip_normal_user_message">شما کاربر عادی هستید ! جهت تهیه اشتراک VIP وارد شوید.</string>
+    <string name="vip_coming_soon">به‌زودی</string>
+    <string name="vip_coming_soon_message">به‌زودی در این بخش ربات معامله‌گر بازارهای کریپتو، فارکس و همچنین سیگنال خرید و فروش بازار تهران قرار خواهد گرفت.</string>
+    <string name="activate">فعال‌سازی</string>
+    <string name="dashboard">داشبورد</string>
+    <string name="currency">ارزها</string>
+    <string name="gold">طلا</string>
+    <string name="stock">بورس</string>
+    <string name="more">بیشتر</string>
+    <string name="forex">فارکس</string>
+    <string name="crypto">ارز دیجیتال</string>
+    <string name="signals">سیگنال‌ها</string>
+    <string name="smart_alerts">سیگنال هوشمند</string>
+</resources>

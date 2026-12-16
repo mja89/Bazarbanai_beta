@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Base application theme (Dark) -->
+    <style name="Theme.BazarBan" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/primary</item>
+        <item name="colorPrimaryDark">@color/primary_dark</item>
+        <item name="colorAccent">@color/accent</item>
+        <item name="colorOnPrimary">@color/colorOnPrimary</item>
+        <item name="colorOnSecondary">@color/colorOnSecondary</item>
+        <item name="android:windowBackground">@color/background_dark</item>
+        
+        <!-- Status Bar -->
+        <item name="android:statusBarColor">@color/background_dark</item>
+        <item name="android:navigationBarColor">@color/background_dark</item>
+        
+        <!-- آیکون نوار وضعیت سفید (ثابت) -->
+        <item name="android:windowLightStatusBar">false</item>
+        
+        <!-- فونت پیش‌فرض -->
+        <item name="android:fontFamily">@font/defaultfont</item>
+		
+
+		<!-- راست چین -->
+        <item name="android:layoutDirection">rtl</item>
+        <item name="android:textDirection">rtl</item>
+        <item name="android:textAlignment">viewStart</item>
+        <item name="android:textViewStyle">@style/AppTextView</item>
+        <item name="materialButtonStyle">@style/AppMaterialButton</item>
+    </style>
+
+    <!-- متن‌های چندخطی در همهٔ بخش‌ها با فاصلهٔ کلمات هم‌تراز می‌شوند -->
+    <style name="AppTextView" parent="Widget.AppCompat.TextView">
+        <item name="android:justificationMode">inter_word</item>
+    </style>
+
+    <!-- همهٔ دکمه‌های اپ: متن همیشه وسط‌چین (تم ریشه textAlignment=viewStart می‌داد) -->
+    <style name="AppMaterialButton" parent="Widget.Material3.Button">
+        <item name="android:gravity">center</item>
+        <item name="android:textAlignment">center</item>
+        <item name="android:textDirection">inherit</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="backgroundTint">@color/surface_dark</item>
+        <item name="strokeColor">@color/gold_light</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="cornerRadius">12dp</item>
+        <item name="rippleColor">@color/gold_light</item>
+    </style>
+
+    <style name="AppButton" parent="Widget.AppCompat.Button">
+        <item name="android:gravity">center</item>
+        <item name="android:textAlignment">center</item>
+        <item name="android:textDirection">inherit</item>
+    </style>
+
+    <!-- Card Style -->
+    <style name="CardStyle" parent="Widget.Material3.CardView.Elevated">
+        <item name="cardBackgroundColor">@color/surface_dark</item>
+        <item name="cardCornerRadius">12dp</item>
+        <item name="cardElevation">4dp</item>
+    </style>
+
+    <!-- Button Style (Primary) -->
+    <style name="ButtonPrimary" parent="Widget.Material3.Button">
+        <item name="android:gravity">center</item>
+        <item name="android:textAlignment">center</item>
+        <item name="android:backgroundTint">@color/primary</item>
+        <item name="android:textColor">@color/text_on_gold</item>
+        <item name="cornerRadius">12dp</item>
+        <item name="android:paddingTop">12dp</item>
+        <item name="android:paddingBottom">12dp</item>
+    </style>
+
+    <!-- Button Style (VIP) -->
+    <style name="ButtonVip" parent="Widget.Material3.Button">
+        <item name="android:gravity">center</item>
+        <item name="android:textAlignment">center</item>
+        <item name="android:backgroundTint">@color/vip_gradient_end</item>
+        <item name="android:textColor">@color/text_on_gold</item>
+        <item name="cornerRadius">12dp</item>
+    </style>
+
+    <!-- Text Style (Title) -->
+    <style name="TextTitle" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:fontFamily">@font/titlefont</item>
+    </style>
+
+    <!-- Text Style (Subtitle) -->
+    <style name="TextSubtitle" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:textColor">@color/text_secondary</item>
+        <item name="android:fontFamily">@font/secondtitlefont</item>
+    </style>
+
+    <!-- Text Style (Price Up) -->
+    <style name="TextPriceUp" parent="TextAppearance.Material3.BodyLarge">
+        <item name="android:textColor">@color/up_green</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:fontFamily">@font/secondheaderfont</item>
+    </style>
+
+    <!-- Text Style (Price Down) -->
+    <style name="TextPriceDown" parent="TextAppearance.Material3.BodyLarge">
+        <item name="android:textColor">@color/down_red</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:fontFamily">@font/secondheaderfont</item>
+    </style>
+
+    <style name="GuideTitle">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">#0A5C00</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:paddingTop">12dp</item>
+        <item name="android:paddingBottom">4dp</item>
+    </style>
+
+    <style name="GuideBody">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">#1A1A1A</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:lineSpacingExtra">4dp</item>
+        <item name="android:paddingBottom">2dp</item>
+    </style>
+
+    <style name="GuideFormula">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">#000000</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:background">@drawable/bg_marker_box</item>
+        <item name="android:padding">10dp</item>
+        <item name="android:paddingBottom">10dp</item>
+        <item name="android:gravity">center</item>
+    </style>
+
+    <style name="BazarbanDialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="android:windowBackground">@drawable/bg_dialog_card</item>
+        <item name="android:textColorPrimary">@color/white</item>
+        <item name="android:textColorSecondary">@color/text_secondary</item>
+        <item name="buttonBarPositiveButtonStyle">@style/BazarbanDialogButton</item>
+        <item name="buttonBarNegativeButtonStyle">@style/BazarbanDialogButton</item>
+        <item name="buttonBarNeutralButtonStyle">@style/BazarbanDialogButton</item>
+    </style>
+
+    <style name="BazarbanDialogButton" parent="Widget.Material3.Button.TextButton">
+        <item name="android:textColor">@color/accent</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+</resources>

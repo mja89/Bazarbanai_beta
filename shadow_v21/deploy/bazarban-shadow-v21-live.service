@@ -1,0 +1,16 @@
+[Unit]
+Description=BazarBan V2.1 shadow hourly recorder (no orders)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=root
+WorkingDirectory=/opt/bazarbanai/rescue
+Environment=PYTHONPATH=/opt/bazarbanai/app-api:/opt/bazarbanai/rescue
+Environment=SHADOW_WORK=/opt/bazarbanai/rescue/shadow_v21_work
+Environment=BAZARBAN_APP_DIR=/opt/bazarbanai/app-api
+Environment=BAZARBAN_DB=/opt/bazarbanai/rescue/snapshot/research.db
+Environment=DISABLE_FCM=1
+ExecStart=/opt/bazarbanai/venv/bin/python -m shadow_v21.live_runner --once
+Nice=10

@@ -1,0 +1,8 @@
+[Unit]
+Description=App API Stock Updater
+After=network.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/bazarbanai/app-api
+ExecStart=/opt/bazarbanai/venv/bin/python3 /opt/bazarbanai/app-api/updater_brsapi.py

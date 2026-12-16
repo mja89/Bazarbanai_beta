@@ -1,0 +1,11 @@
+[Unit]
+Description=App API LBank historical backfill
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/bazarbanai/app-api
+ExecStart=/opt/bazarbanai/venv/bin/python3 /opt/bazarbanai/app-api/lbank_source.py --backfill --limit 500
+Nice=19
+IOSchedulingClass=idle
+CPUQuota=60%

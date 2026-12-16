@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Yellow Future Palette (Tech / Neon) -->
+    <color name="gold_light">#FADD40</color>
+    <color name="gold_dark">#E09A1E</color>
+    <color name="toolbar_bg">#F7BB35</color>
+
+    <!-- 1. Title box (toolbar): bright yellow gradient -->
+    <color name="title_gradient_start">#FFDE59</color>
+    <color name="title_gradient_end">#FFB300</color>
+
+    <!-- 2. Header box: space black + neon yellow line -->
+    <color name="header_bg">#0D1016</color>
+    <color name="header_line">#FDE74C</color>
+
+    <!-- 3. Smart alert box (dashboard): dark amber -->
+    <color name="alert_card_bg">#2B2407</color>
+    <color name="alert_stroke">#FFB300</color>
+
+    <!-- 4. Prices box (dashboard): charcoal-lime -->
+    <color name="card_yellow_bg">#1A1E12</color>
+    <color name="price_stroke">#D6E23A</color>
+
+    <!-- 5. VIP box (dashboard): chrome gold gradient -->
+    <color name="vip_gradient_start">#5E4500</color>
+    <color name="vip_gradient_end">#F7D354</color>
+
+    <!-- 6. Other pages cards: steel dark + faint gold stroke -->
+    <color name="tech_card_bg">#191C22</color>
+    <color name="tech_stroke">#8F7A2E</color>
+
+    <!-- Primary Colors (Gold) -->
+    <color name="primary">@color/gold_light</color>
+    <color name="primary_dark">@color/gold_dark</color>
+    <color name="accent">@color/gold_light</color>
+    
+    <!-- Aliases for Material Theme compatibility -->
+    <color name="colorPrimary">@color/primary</color>
+    <color name="colorPrimaryDark">@color/primary_dark</color>
+    <color name="colorAccent">@color/accent</color>
+    <color name="colorOnPrimary">#17191A</color>
+    <color name="colorOnSecondary">#17191A</color>
+    <color name="colorSurface">@color/surface_dark</color>
+    <color name="colorOnSurface">@color/text_primary</color>
+    <color name="colorBackground">@color/background_dark</color>
+    <color name="colorOnBackground">@color/text_primary</color>
+    
+    <!-- Dark Surfaces -->
+    <color name="background_dark">#17191A</color>
+    <color name="surface_dark">#212326</color>
+    <color name="surface_light">#2B2E31</color>
+    
+    <!-- Status Bar -->
+    <color name="status_bar">@color/background_dark</color>
+    
+    <!-- Text -->
+    <color name="white">#FFFFFF</color>
+    <color name="black">#000000</color>
+    <color name="text_primary">#FFFFFF</color>
+    <color name="text_secondary">#A6AAA7</color>
+    <color name="warn_orange">#FF9800</color>
+    <color name="text_on_gold">#17191A</color>
+    <color name="text_on_gold_muted">#6E5F10</color>
+    
+    <!-- Alert -->
+    <color name="alert_yellow">@color/gold_light</color>
+    
+    <!-- VIP -->
+    
+    <!-- Market Colors -->
+    <color name="up_green">#00C853</color>
+    <color name="down_red">#FF1744</color>
+    <color name="neutral_gray">#8A8D91</color>
+    
+    <!-- Toast Colors -->
+    <color name="toast_success_bg">#F21E3A1E</color>
+    <color name="toast_success_stroke">#5069F0AE</color>
+    <color name="toast_error_bg">#F2B71C1C</color>
+    <color name="toast_error_stroke">#50FF8A80</color>
+    <color name="toast_info_bg">#F21E5070</color>
+    <color name="toast_info_stroke">#5087CEEB</color>
+</resources>

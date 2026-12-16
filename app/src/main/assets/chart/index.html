@@ -1,0 +1,1489 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>نمودار کندلی</title>
+<style>
+html, body { width: 100%; height: 100%; margin: 0; padding: 0; overflow: hidden; background: #131722; }
+#chart { position: fixed; inset: 0; width: 100%; height: 100%; }
+#info { position: fixed; top: 6px; left: 8px; z-index: 5; max-width: calc(100% - 100px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; line-height: 1.5; color: #d9d9d9; background: rgba(19,23,34,.86); padding: 4px 6px; border-radius: 4px; pointer-events: none; }
+#toolStatus { position: fixed; top: 6px; right: 64px; z-index: 7; font-size: 11px; color: #f7bb35; background: rgba(19,23,34,.9); padding: 4px 6px; border-radius: 4px; display: none; pointer-events: none; }
+#priceAxisTouch { position: fixed; top: 0; right: 0; width: 56px; height: 100%; z-index: 6; touch-action: none; cursor: ns-resize; }
+#autoScaleBtn { position: fixed; right: 6px; bottom: 6px; z-index: 8; min-width: 42px; height: 24px; padding: 0 6px; border: 1px solid #3a3f4b; border-radius: 4px; background: #2b2f3a; color: #9aa0aa; font-size: 10px; font-weight: bold; cursor: pointer; }
+#autoScaleBtn.on { background: #f7bb35; color: #17191a; border-color: #f7bb35; }
+#panelBackdrop { position: fixed; inset: 0; z-index: 9; background: rgba(0,0,0,.28); display: none; }
+#panel { position: fixed; top: 42px; right: 8px; z-index: 10; width: 246px; max-height: calc(100% - 52px); overflow: auto; background: #1f2430; border: 1px solid #3a3f4b; border-radius: 6px; padding: 8px; display: none; }
+#panel .close { position: absolute; top: 4px; right: 6px; width: 24px; height: 24px; padding: 0; margin: 0; line-height: 20px; text-align: center; font-size: 16px; }
+#panel .group { margin-bottom: 10px; }
+#panel .group:first-child { margin-top: 24px; }
+#panel .label { font-size: 11px; color: #8f949e; margin-bottom: 5px; }
+#panel .row { display: flex; align-items: center; gap: 4px; margin: 2px 0; }
+#panel button { margin: 0; padding: 6px 8px; background: #2b2f3a; border: 1px solid #3a3f4b; border-radius: 4px; color: #e6e6e6; font-size: 11px; text-align: right; cursor: pointer; }
+#panel .row button:first-child { flex: 1; }
+#panel button.on { background: #f7bb35; color: #17191a; border-color: #f7bb35; }
+#panel button.remove { width: 28px; flex: none; padding: 5px 0; text-align: center; color: #ff8a96; }
+#panel button.wide { width: 100%; margin: 2px 0; text-align: center; }
+#panel .tool { display: flex; align-items: center; gap: 8px; width: 100%; }
+#panel svg { width: 18px; height: 18px; flex-shrink: 0; }
+</style>
+</head>
+<body>
+<div id="chart"></div>
+<div id="info">—</div>
+<div id="toolStatus"></div>
+<div id="priceAxisTouch"></div>
+<button id="autoScaleBtn" class="on" type="button">Auto</button>
+<div id="panelBackdrop"></div>
+<div id="panel"></div>
+<script>
+window.__bbReportError = function (message, line, column) {
+  if (window.AndroidBridge && typeof window.AndroidBridge.onChartError === 'function') {
+    try {
+      window.AndroidBridge.onChartError(String(message) + ' (' + (line || 0) + ':' + (column || 0) + ')');
+    } catch (e) {
+    }
+  }
+};
+window.onerror = function (message, source, line, column) {
+  window.__bbReportError(message, line, column);
+  return false;
+};
+window.addEventListener('unhandledrejection', function (event) {
+  window.__bbReportError(event && event.reason ? event.reason : 'unhandled rejection', 0, 0);
+});
+</script>
+<script src="klinecharts.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var OFFSET_MS = 12600000;
+  var MAIN_INDICATORS = [
+    { name: 'EMA', label: 'EMA - میانگین متحرک نمایی' },
+    { name: 'MA', label: 'MA - میانگین متحرک ساده' },
+    { name: 'BOLL', label: 'BOLL - باندهای بولینگر' }
+  ];
+  var SUB_INDICATORS = [
+    { name: 'VOL', label: 'VOL - حجم', volumeOnly: true },
+    { name: 'RSI', label: 'RSI - شاخص قدرت نسبی' },
+    { name: 'MACD', label: 'MACD - مکدی' },
+    { name: 'KDJ', label: 'KDJ - استوکاستیک KDJ' },
+    { name: 'WR', label: 'WR - ویلیامز' },
+    { name: 'BIAS', label: 'BIAS - بایاس' }
+  ];
+  var Svg = {
+    trend: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 19L20 5"/><circle cx="4" cy="19" r="1.6" fill="currentColor"/><circle cx="20" cy="5" r="1.6" fill="currentColor"/></svg>',
+    horizontal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 12H21"/><circle cx="3" cy="12" r="1.6" fill="currentColor"/><circle cx="21" cy="12" r="1.6" fill="currentColor"/></svg>',
+    vertical: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3V21"/><circle cx="12" cy="3" r="1.6" fill="currentColor"/><circle cx="12" cy="21" r="1.6" fill="currentColor"/></svg>',
+    channel: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="3 2"><path d="M3 17L20 6"/><path d="M3 21L20 10" stroke-dasharray="none"/></svg>',
+    fibonacci: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 5H21"/><path d="M3 9.5H21"/><path d="M3 14.5H21"/><path d="M3 19H21"/><path d="M4 4L20 20"/></svg>',
+    undo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7L4 12L9 17"/><path d="M4 12H14C17.3 12 20 14.7 20 18"/></svg>',
+    trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7H20"/><path d="M9 7V4H15V7"/><path d="M6 7L7 20H17L18 7"/><path d="M10 11V16M14 11V16"/></svg>'
+  };
+  var DRAW_TOOLS = [
+    { name: 'straightLine', label: 'خط روند', icon: Svg.trend },
+    { name: 'horizontalStraightLine', label: 'خط افقی', icon: Svg.horizontal },
+    { name: 'verticalStraightLine', label: 'خط عمودی', icon: Svg.vertical },
+    { name: 'parallelStraightLine', label: 'کانال موازی', icon: Svg.channel },
+    { name: 'fibonacciLine', label: 'اصلاحی فیبوناچی', icon: Svg.fibonacci }
+  ];
+  var MONTHS = ['فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور', 'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند'];
+  var chart = null;
+  var state = { symbol: '', market: '', timeframe: '1h', hasVolume: true, hasMore: false, signalLevels: [], signal: null, lastPrice: 0 };
+  var activeIndicators = {};
+  var userOverlayIds = [];
+  var panelMode = '';
+  var overlayRegistered = false;
+  var autoScaleEnabled = true;
+  var autoScaleTimer = null;
+  var priceDrag = null;
+  var timeDrag = null;
+  var lastAxisTap = { time: 0, y: 0 };
+  var lastTimeAxisTap = { time: 0, x: 0 };
+  var SYNTH_BASE = Date.UTC(2000, 0, 1);
+  var MIN_REAL_TIMESTAMP = Date.UTC(1979, 2, 21);
+  var MAX_FUTURE_MS = 60000;
+  var displayIndexNext = 0;
+  var displayTimeMap = {};
+  var realTimeMap = {};
+  var displayTimes = [];
+  var firstRequestedBefore = 0;
+  var loadExhausted = false;
+  var signalLoadAttempts = 0;
+
+  function report(label, error) {
+    var text = label;
+    if (error && error.message) text += ': ' + error.message;
+    else if (error) text += ': ' + String(error);
+    window.__bbReportError(text, 0, 0);
+  }
+
+  function safe(label, fn) {
+    try {
+      return fn();
+    } catch (e) {
+      report(label, e);
+      return null;
+    }
+  }
+
+  function callBridge(name) {
+    if (!window.AndroidBridge || typeof window.AndroidBridge[name] !== 'function') return;
+    var args = Array.prototype.slice.call(arguments, 1);
+    try {
+      window.AndroidBridge[name].apply(window.AndroidBridge, args);
+    } catch (e) {
+      report('bridge ' + name, e);
+    }
+  }
+
+  function bridgeValue(name) {
+    if (!window.AndroidBridge || typeof window.AndroidBridge[name] !== 'function') return '';
+    try {
+      return window.AndroidBridge[name]() || '';
+    } catch (e) {
+      report('bridge ' + name, e);
+      return '';
+    }
+  }
+
+  function fa(value) {
+    return String(value).replace(/[0-9]/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'[Number(d)]; }).replace(/,/g, '٬');
+  }
+
+  function pad(value) {
+    var text = String(value);
+    return text.length < 2 ? '0' + text : text;
+  }
+
+  function isLeapPersian(year) {
+    var cycle = ((year - 474) % 33 + 33) % 33;
+    return [1, 5, 9, 13, 17, 22, 26, 30].indexOf(cycle) >= 0;
+  }
+
+  function monthLength(year, month) {
+    if (month <= 6) return 31;
+    if (month <= 11) return 30;
+    return isLeapPersian(year) ? 30 : 29;
+  }
+
+  function toJalali(timestamp) {
+    var date = new Date(normTs(timestamp) + OFFSET_MS);
+    var gy = date.getUTCFullYear();
+    var gm = date.getUTCMonth() + 1;
+    var gd = date.getUTCDate();
+    var target = Date.UTC(gy, gm - 1, gd);
+    var anchor = Date.UTC(1979, 2, 21);
+    var days = Math.round((target - anchor) / 86400000);
+    var year = 1358;
+    while (days >= (isLeapPersian(year) ? 366 : 365)) {
+      days -= isLeapPersian(year) ? 366 : 365;
+      year += 1;
+    }
+    while (days < 0) {
+      year -= 1;
+      days += isLeapPersian(year) ? 366 : 365;
+    }
+    var month = 1;
+    while (month < 12 && days >= monthLength(year, month)) {
+      days -= monthLength(year, month);
+      month += 1;
+    }
+    return {
+      year: year,
+      month: month,
+      day: days + 1,
+      hour: date.getUTCHours(),
+      minute: date.getUTCMinutes(),
+      monthName: MONTHS[month - 1]
+    };
+  }
+
+  function normTs(value) {
+    var number = Number(value);
+    if (!isFinite(number) || number <= 0) number = Date.now();
+    if (number < 100000000000) number = number * 1000;
+    return Math.floor(number);
+  }
+
+  function intervalStep() {
+    if (state.timeframe === '1m') return 60000;
+    if (state.timeframe === '5m') return 300000;
+    if (state.timeframe === '15m') return 900000;
+    if (state.timeframe === '1h') return 3600000;
+    if (state.timeframe === '4h') return 14400000;
+    if (state.timeframe === '1d') return 86400000;
+    if (state.timeframe === '1w') return 604800000;
+    return 3600000;
+  }
+
+  function displayTimestampForIndex(index) {
+    return SYNTH_BASE + index * intervalStep();
+  }
+
+  function realTimestamp(value) {
+    var mapped = Number(displayTimeMap[String(normTs(value))]);
+    return isFinite(mapped) && mapped > 0 ? mapped : normTs(value);
+  }
+
+  function registerDisplay(index, real) {
+    var display = displayTimestampForIndex(index);
+    displayTimeMap[String(display)] = real;
+    realTimeMap[String(real)] = display;
+    return display;
+  }
+
+  function nearestDisplayTimestamp(value) {
+    var real = normTs(value);
+    var mapped = realTimeMap[String(real)];
+    if (mapped !== undefined) return Number(mapped);
+    var best = real;
+    var diff = Infinity;
+    displayTimes.forEach(function (candidate) {
+      var distance = Math.abs(candidate - real);
+      if (distance < diff) {
+        diff = distance;
+        best = candidate;
+      }
+    });
+    var display = realTimeMap[String(best)];
+    return display === undefined ? SYNTH_BASE : Number(display);
+  }
+
+  function hasCandleAtOrBefore(value) {
+    if (!displayTimes.length) return false;
+    var real = normTs(value);
+    for (var i = 0; i < displayTimes.length; i++) {
+      if (displayTimes[i] <= real) return true;
+    }
+    return false;
+  }
+
+  function displayForRealTime(value) {
+    var real = normTs(value);
+    var exact = realTimeMap[String(real)];
+    if (exact !== undefined) return Number(exact);
+    for (var i = displayTimes.length - 1; i >= 0; i--) {
+      var mapped = realTimeMap[String(displayTimes[i])];
+      if (displayTimes[i] <= real && mapped !== undefined) return Number(mapped);
+    }
+    return nearestDisplayTimestamp(real);
+  }
+
+  function dataIndexFromDisplay(display) {
+    return (Number(display) - SYNTH_BASE) / intervalStep();
+  }
+
+  function dataIndexForRealTime(value) {
+    var real = normTs(value);
+    var exact = realTimeMap[String(real)];
+    if (exact !== undefined) return dataIndexFromDisplay(exact);
+    var previous = -1;
+    for (var i = displayTimes.length - 1; i >= 0; i--) {
+      if (displayTimes[i] <= real) {
+        previous = i;
+        break;
+      }
+    }
+    if (previous < 0) return dataIndexFromDisplay(nearestDisplayTimestamp(real));
+    var display = realTimeMap[String(displayTimes[previous])];
+    if (display === undefined) return dataIndexFromDisplay(nearestDisplayTimestamp(real));
+    var index = dataIndexFromDisplay(display);
+    var next = displayTimes[previous + 1];
+    if (next && next > displayTimes[previous]) {
+      var fraction = (real - displayTimes[previous]) / (next - displayTimes[previous]);
+      if (isFinite(fraction) && fraction > 0 && fraction < 1) index += fraction;
+    }
+    return index;
+  }
+
+  function displayTimeForRealTime(value) {
+    return SYNTH_BASE + dataIndexForRealTime(value) * intervalStep();
+  }
+
+  function actualDataIndexFromDisplay(display) {
+    var list = chart && typeof chart.getDataList === 'function' ? (chart.getDataList() || []) : [];
+    var target = Number(display);
+    if (!list.length || !isFinite(target)) return 0;
+    var first = Number(list[0].timestamp);
+    var last = Number(list[list.length - 1].timestamp);
+    if (target <= first) return 0;
+    if (target >= last) return list.length - 1;
+    var low = 0;
+    var high = list.length - 1;
+    while (low < high) {
+      var middle = Math.floor((low + high) / 2);
+      if (Number(list[middle].timestamp) === target) return middle;
+      if (target > Number(list[middle].timestamp)) low = middle + 1;
+      else high = middle;
+    }
+    var lower = Math.max(0, low - 1);
+    var upper = Math.min(list.length - 1, low);
+    if (upper === lower) return lower;
+    var span = Number(list[upper].timestamp) - Number(list[lower].timestamp);
+    var fraction = span > 0 ? (target - Number(list[lower].timestamp)) / span : 0;
+    return lower + fraction;
+  }
+
+  function signalEndIndex(startIndex) {
+    var signal = state.signal;
+    if (!signal || !(Number(signal.closedAt) > 0)) return null;
+    var end = dataIndexForRealTime(signal.closedAt);
+    if (!isFinite(end) || end <= startIndex) return null;
+    return end;
+  }
+
+  function stopLoadingMore() {
+    loadExhausted = true;
+  }
+
+  function resetDisplayTimeline() {
+    displayIndexNext = 0;
+    displayTimeMap = {};
+    realTimeMap = {};
+    displayTimes = [];
+    firstRequestedBefore = 0;
+    loadExhausted = false;
+    signalLoadAttempts = 0;
+  }
+
+  function rebaseInitialCandles(candles) {
+    resetDisplayTimeline();
+    candles.forEach(function (candle, index) {
+      var real = candle.timestamp;
+      candle.timestamp = registerDisplay(index, real);
+      displayTimes.push(real);
+    });
+    displayIndexNext = candles.length;
+    loadExhausted = !state.hasMore;
+    return candles;
+  }
+
+  function rebaseOlderCandles(candles) {
+    var candidates = [];
+    var earliest = displayTimes.length ? displayTimes[0] : 0;
+    candles.forEach(function (candle) {
+      var real = candle.timestamp;
+      if (realTimeMap[String(real)] !== undefined) return;
+      if (earliest && real >= earliest) return;
+      candidates.push(candle);
+    });
+    candidates.sort(function (a, b) { return a.timestamp - b.timestamp; });
+    var offset = displayIndexNext - displayTimes.length - candidates.length;
+    var reals = candidates.map(function (candle) { return candle.timestamp; });
+    var result = candidates.map(function (candle, index) {
+      candle.timestamp = registerDisplay(offset + index, reals[index]);
+      return candle;
+    });
+    displayTimes = reals.concat(displayTimes);
+    return result;
+  }
+
+  function rebaseLiveCandles(candles) {
+    var result = [];
+    var latestReal = displayTimes.length ? displayTimes[displayTimes.length - 1] : 0;
+    candles.forEach(function (candle) {
+      var real = candle.timestamp;
+      var existing = realTimeMap[String(real)];
+      if (existing !== undefined) {
+        candle.timestamp = Number(existing);
+        result.push(candle);
+        return;
+      }
+      if (latestReal && real < latestReal) return;
+      candle.timestamp = registerDisplay(displayIndexNext, real);
+      displayIndexNext += 1;
+      displayTimes.push(real);
+      latestReal = real;
+      result.push(candle);
+    });
+    return result;
+  }
+
+  function oldestRealTimestamp() {
+    var list = typeof chart.getDataList === 'function' ? (chart.getDataList() || []) : [];
+    if (!list.length) return '';
+    var timestamp = normTs(realTimestamp(list[0].timestamp));
+    if (timestamp < MIN_REAL_TIMESTAMP || timestamp > Date.now() + MAX_FUTURE_MS) return '';
+    if (loadExhausted || (firstRequestedBefore && timestamp >= firstRequestedBefore)) return '';
+    firstRequestedBefore = timestamp;
+    return String(timestamp);
+  }
+
+  function fullDate(timestamp) {
+    var j = toJalali(timestamp);
+    return fa(j.year) + '/' + fa(pad(j.month)) + '/' + fa(pad(j.day)) + ' ' + fa(pad(j.hour)) + ':' + fa(pad(j.minute));
+  }
+
+  function shortDate(timestamp) {
+    var j = toJalali(timestamp);
+    return fa(pad(j.month)) + '/' + fa(pad(j.day));
+  }
+
+  function pricePrecision(reference) {
+    if (state.market === 'tehran') return 0;
+    if (state.market === 'forex') {
+      var s = String(state.symbol || '').toUpperCase();
+      if (s.indexOf('JPY') >= 0) return 3;
+      if (s.indexOf('XAU') >= 0 || s.indexOf('XAG') >= 0) return 2;
+      return 5;
+    }
+    var value = Number(reference);
+    if (!isFinite(value) || value <= 0) value = Number(state.lastPrice) || 0;
+    var abs = Math.abs(value);
+    if (abs >= 1000) return 2;
+    if (abs >= 1) return 4;
+    if (abs >= 0.001) return 6;
+    return 8;
+  }
+
+  function formatPrice(value) {
+    var number = Number(value);
+    if (!isFinite(number)) return '—';
+    var digits = pricePrecision();
+    return fa(number.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits }));
+  }
+
+  function formatBigNumber(value) {
+    var number = Number(String(value).replace(/٬/g, '').replace(/[۰-۹]/g, function (d) { return String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)); }));
+    if (!isFinite(number)) return String(value);
+    return formatPrice(number);
+  }
+
+  function formatVolume(value) {
+    var number = Number(value) || 0;
+    if (number >= 1000000000) return fa((number / 1000000000).toFixed(2)) + ' میلیارد';
+    if (number >= 1000000) return fa((number / 1000000).toFixed(2)) + ' میلیون';
+    if (number >= 1000) return fa((number / 1000).toFixed(2)) + ' هزار';
+    return fa(number.toFixed(2));
+  }
+
+  function normalizeCandles(raw, updateLastPrice) {
+    if (!Array.isArray(raw)) return [];
+    var items = [];
+    for (var i = 0; i < raw.length; i++) {
+      var c = raw[i] || {};
+      var timestamp = normTs(c.timestamp);
+      var open = Number(c.open);
+      var high = Number(c.high);
+      var low = Number(c.low);
+      var close = Number(c.close);
+      if (!isFinite(open) || !isFinite(high) || !isFinite(low) || !isFinite(close)) continue;
+      high = Math.max(high, open, close);
+      low = Math.min(low, open, close);
+      items.push({
+        timestamp: timestamp,
+        open: open,
+        high: high,
+        low: low,
+        close: close,
+        volume: state.hasVolume ? (Number(c.volume) || 0) : 0
+      });
+    }
+    items.sort(function (a, b) { return a.timestamp - b.timestamp; });
+    var unique = [];
+    for (var j = 0; j < items.length; j++) {
+      if (unique.length && unique[unique.length - 1].timestamp === items[j].timestamp) unique[unique.length - 1] = items[j];
+      else unique.push(items[j]);
+    }
+    if (updateLastPrice !== false && unique.length) state.lastPrice = unique[unique.length - 1].close;
+    return unique;
+  }
+
+  function parseJson(value, fallback) {
+    var empty = typeof fallback === 'undefined' ? [] : fallback;
+    if (value === null || typeof value === 'undefined') return empty;
+    var text = String(value).trim();
+    if (!text) return empty;
+    try {
+      var parsed = JSON.parse(text);
+      if (parsed === null || typeof parsed === 'undefined') return empty;
+      return parsed;
+    } catch (e) {
+      report('JSON parse', e);
+      return empty;
+    }
+  }
+
+  function updateInfo(candle) {
+    var el = document.getElementById('info');
+    if (!el) return;
+    if (!candle) {
+      el.textContent = '—';
+      return;
+    }
+    var volume = state.hasVolume ? ' — حجم: ' + formatVolume(candle.volume) : '';
+    el.textContent = fullDate(realTimestamp(candle.timestamp)) + ' — باز: ' + formatPrice(candle.open) + ' — بالا: ' + formatPrice(candle.high) + ' — پائین: ' + formatPrice(candle.low) + ' — بسته: ' + formatPrice(candle.close) + volume;
+  }
+
+  function lastCandle() {
+    if (!chart || typeof chart.getDataList !== 'function') return null;
+    var list = chart.getDataList() || [];
+    return list.length ? list[list.length - 1] : null;
+  }
+
+  function candlePane() {
+    if (!chart || typeof chart.getDrawPaneById !== 'function') return null;
+    return chart.getDrawPaneById('candle_pane');
+  }
+
+  function priceAxis() {
+    var pane = candlePane();
+    if (!pane || typeof pane.getAxisComponent !== 'function') return null;
+    return pane.getAxisComponent();
+  }
+
+  function axisHeight() {
+    var pane = candlePane();
+    if (pane && typeof pane.getYAxisWidget === 'function') {
+      var widget = pane.getYAxisWidget();
+      if (widget && typeof widget.getBounding === 'function') {
+        var box = widget.getBounding();
+        if (box && box.height > 0) return box.height;
+      }
+    }
+    var node = document.getElementById('chart');
+    return node ? node.clientHeight || 400 : 400;
+  }
+
+  function refreshAxis(axis) {
+    if (axis && typeof axis.buildTicks === 'function') safe('axis.buildTicks', function () { axis.buildTicks(true); });
+    if (chart && typeof chart.adjustPaneViewport === 'function') {
+      safe('chart.adjustPaneViewport', function () { chart.adjustPaneViewport(false, true, true, true); });
+    } else {
+      resizeChart();
+    }
+  }
+
+  function syncAutoButton() {
+    var button = document.getElementById('autoScaleBtn');
+    if (button) button.classList.toggle('on', autoScaleEnabled);
+  }
+
+  function visibleData() {
+    if (!chart) return [];
+    var store = typeof chart.getChartStore === 'function' ? chart.getChartStore() : null;
+    var rows = store && typeof store.getVisibleDataList === 'function' ? store.getVisibleDataList() : [];
+    var result = [];
+    for (var i = 0; i < rows.length; i++) {
+      var data = rows[i] && rows[i].data ? rows[i].data : rows[i];
+      if (data && isFinite(Number(data.low)) && isFinite(Number(data.high))) result.push(data);
+    }
+    if (!result.length && typeof chart.getDataList === 'function') {
+      var all = chart.getDataList() || [];
+      for (var j = 0; j < all.length; j++) {
+        if (all[j] && isFinite(Number(all[j].low)) && isFinite(Number(all[j].high))) result.push(all[j]);
+      }
+    }
+    return result;
+  }
+
+  function setManualYRange(from, to) {
+    var axis = priceAxis();
+    if (!axis || typeof axis.setRange !== 'function') return;
+    var low = Number(from);
+    var high = Number(to);
+    if (!isFinite(low) || !isFinite(high) || high <= low) return;
+    var range = high - low;
+    safe('axis.setRange', function () {
+      axis.setRange({ from: low, to: high, range: range, realFrom: low, realTo: high, realRange: range });
+    });
+    refreshAxis(axis);
+  }
+
+  function applyAutoScale() {
+    if (!autoScaleEnabled || !chart) return;
+    var axis = priceAxis();
+    if (!axis || typeof axis.setRange !== 'function') return;
+    var data = visibleData();
+    if (!data.length) return;
+    var low = Infinity;
+    var high = -Infinity;
+    data.forEach(function (item) {
+      var itemLow = Number(item.low);
+      var itemHigh = Number(item.high);
+      if (isFinite(itemLow)) low = Math.min(low, itemLow);
+      if (isFinite(itemHigh)) high = Math.max(high, itemHigh);
+    });
+    if (state.signal) {
+      [state.signal.entry, state.signal.stopLoss, state.signal.target1, state.signal.target2].forEach(function (raw) {
+        var level = Number(raw);
+        if (isFinite(level) && level > 0) {
+          low = Math.min(low, level);
+          high = Math.max(high, level);
+        }
+      });
+    }
+    if (!isFinite(low) || !isFinite(high)) return;
+    var span = high - low;
+    if (span <= 0) span = Math.max(Math.abs(high) * 0.01, 1);
+    var pad = span * 0.05;
+    if (axis.setAutoCalcTickFlag) axis.setAutoCalcTickFlag(true);
+    setManualYRange(low - pad, high + pad);
+  }
+
+  function scheduleAutoScale() {
+    if (!autoScaleEnabled) return;
+    if (autoScaleTimer) clearTimeout(autoScaleTimer);
+    autoScaleTimer = setTimeout(function () {
+      autoScaleTimer = null;
+      applyAutoScale();
+    }, 40);
+  }
+
+  function restoreAutoScale() {
+    autoScaleEnabled = true;
+    syncAutoButton();
+    applyAutoScale();
+  }
+
+  function verticalZoom(delta) {
+    var axis = priceAxis();
+    if (!axis || typeof axis.getRange !== 'function') return;
+    var range = axis.getRange();
+    if (!range || !isFinite(range.from) || !isFinite(range.to) || range.to <= range.from) return;
+    autoScaleEnabled = false;
+    syncAutoButton();
+    var span = range.to - range.from;
+    var shift = (delta / axisHeight()) * span;
+    var newFrom = Math.max(0, range.from + shift);
+    var newTo = range.to + shift;
+    setManualYRange(newFrom, newTo);
+  }
+
+  function horizontalZoom(delta) {
+    if (!chart || typeof chart.scrollByDistance !== 'function') return;
+    chart.scrollByDistance(delta, 0);
+  }
+
+  function resizeChart() {
+    if (!chart || typeof chart.resize !== 'function') return;
+    safe('chart.resize', function () { chart.resize(); });
+    scheduleAutoScale();
+  }
+
+  function registerSignalOverlay() {
+    if (overlayRegistered || !window.klinecharts || typeof klinecharts.registerOverlay !== 'function') return;
+    overlayRegistered = true;
+    safe('registerOverlay', function () {
+      klinecharts.registerOverlay({
+        name: 'bbSignalLine',
+        totalStep: 1,
+        lock: true,
+        createPointFigures: function (params) {
+          var point = params.coordinates && params.coordinates[0];
+          if (!point || point.y === undefined || point.y === null || !isFinite(point.y)) return [];
+          var data = (params.overlay && params.overlay.extendData) || {};
+          var color = data.color || '#ffffff';
+          var label = data.label || '';
+          var left = params.bounding ? params.bounding.left : 0;
+          var right = params.bounding ? params.bounding.right : 800;
+          return [
+            {
+              type: 'line',
+              attrs: { coordinates: [{ x: left, y: point.y }, { x: right, y: point.y }] },
+              styles: { style: 'dashed', dashedValue: [4, 4], size: 1, color: color }
+            },
+            {
+              type: 'text',
+              attrs: { x: left + 6, y: point.y - 4, text: label, align: 'left', baseline: 'bottom' },
+              styles: {
+                style: 'fill', color: color, size: 11, weight: 'bold',
+                backgroundColor: '#131722', paddingLeft: 4, paddingRight: 4, paddingTop: 2, paddingBottom: 2,
+                borderStyle: 'solid', borderSize: 1, borderColor: color, borderRadius: 2
+              }
+            }
+          ];
+        }
+      });
+      klinecharts.registerOverlay({
+        name: 'bbPosition',
+        totalStep: 1,
+        lock: true,
+        needDefaultPointFigure: false,
+        needDefaultXAxisFigure: false,
+        needDefaultYAxisFigure: false,
+        createPointFigures: function (params) {
+          var coordinates = params.coordinates || [];
+          if (coordinates.length < 2) return [];
+          var axis = params.yAxis;
+          if (!axis || typeof axis.convertToPixel !== 'function') return [];
+          var data = (params.overlay && params.overlay.extendData) || {};
+          var x1 = Math.min(coordinates[0].x, coordinates[1].x);
+          var x2 = Math.max(coordinates[0].x, coordinates[1].x);
+          var xAxis = params.xAxis;
+          if (xAxis && typeof xAxis.convertToPixel === 'function') {
+            var startIndex = actualDataIndexFromDisplay(displayTimeForRealTime(data.startTime));
+            var endIndex = actualDataIndexFromDisplay(displayTimeForRealTime(data.endTime));
+            if (isFinite(startIndex) && isFinite(endIndex)) {
+              var px1 = xAxis.convertToPixel(startIndex);
+              var px2 = xAxis.convertToPixel(endIndex);
+              if (isFinite(px1) && isFinite(px2)) {
+                x1 = Math.min(px1, px2);
+                x2 = Math.max(px1, px2);
+              }
+            }
+          }
+          if (x2 <= x1) x2 = x1 + 1;
+          function y(value) { return axis.convertToPixel(Number(value)); }
+          function box(from, to, color) {
+            var a = Number(from);
+            var b = Number(to);
+            if (!isFinite(a) || a <= 0 || !isFinite(b) || b <= 0) return null;
+            var ya = y(a);
+            var yb = y(b);
+            if (!isFinite(ya) || !isFinite(yb)) return null;
+            var top = Math.min(ya, yb);
+            var bottom = Math.max(ya, yb);
+            var height = Math.max(6, bottom - top);
+            var center = (top + bottom) / 2;
+            top = center - height / 2;
+            return {
+              type: 'rect',
+              ignoreEvent: true,
+              attrs: { x: x1, y: top, width: x2 - x1, height: height },
+              styles: { style: 'fill', color: color }
+            };
+          }
+          var figures = [];
+          if (!data.closed) {
+            var liveBox = box(data.entry, data.currentPrice, data.liveBoxColor || 'rgba(105,240,174,.3)');
+            if (liveBox) figures.push(liveBox);
+          }
+          var slY = y(data.stopLoss);
+          var tp2Y = y(data.target2);
+          if (isFinite(slY) && isFinite(tp2Y)) {
+            figures.push({
+              type: 'line',
+              ignoreEvent: true,
+              attrs: { coordinates: [{ x: x1, y: slY }, { x: x1, y: tp2Y }] },
+              styles: { style: 'solid', size: 0.8, color: data.verticalColor || 'rgba(154,160,170,.5)' }
+            });
+          }
+          var levels = [
+            { value: data.entry, color: data.entryColor || '#FFFFFF', label: 'ورود' },
+            { value: data.stopLoss, color: data.stopColor || '#FF1744', label: 'حد ضرر' },
+            { value: data.target1, color: data.tp1Color || '#69F0AE', label: 'حد سود ۱' },
+            { value: data.target2, color: data.tp2Color || '#00C853', label: 'حد سود ۲' }
+          ];
+          levels.forEach(function (level) {
+            var value = Number(level.value);
+            if (!isFinite(value) || value <= 0) return;
+            var yy = y(value);
+            if (!isFinite(yy)) return;
+            figures.push({
+              type: 'line',
+              ignoreEvent: true,
+              attrs: { coordinates: [{ x: x1, y: yy }, { x: x2, y: yy }] },
+              styles: { style: 'solid', size: 1.4, color: level.color }
+            });
+            figures.push({
+              type: 'text',
+              ignoreEvent: true,
+              attrs: { x: x1 + 6, y: yy - 4, text: level.label + ' ' + formatPrice(value), align: 'left', baseline: 'bottom' },
+              styles: {
+                style: 'fill', color: level.color, size: 11, weight: 'bold',
+                backgroundColor: '#131722', paddingLeft: 4, paddingRight: 4, paddingTop: 2, paddingBottom: 2,
+                borderStyle: 'solid', borderSize: 1, borderColor: level.color, borderRadius: 2
+              }
+            });
+          });
+          return figures;
+        }
+      });
+    });
+  }
+
+  function initChart() {
+    if (!window.klinecharts || typeof klinecharts.init !== 'function') {
+      report('init', 'klinecharts library is not loaded');
+      return;
+    }
+    if (chart) {
+      safe('dispose', function () { klinecharts.dispose(chart); });
+      chart = null;
+    }
+    registerSignalOverlay();
+    safe('init', function () {
+      chart = klinecharts.init('chart', {
+        customApi: {
+          formatDate: function (formatter, timestamp) {
+            var real = realTimestamp(timestamp);
+            if (state.timeframe === '1d' || state.timeframe === '1w') {
+              var j = toJalali(real);
+              return fa(j.year) + '/' + fa(pad(j.month)) + '/' + fa(pad(j.day));
+            }
+            return fullDate(real);
+          },
+          formatBigNumber: formatBigNumber
+        },
+        styles: {
+          grid: {
+            horizontal: { show: true, color: '#252a35', size: 1, style: 'solid' },
+            vertical: { show: true, color: '#252a35', size: 1, style: 'solid' }
+          },
+          candle: {
+            bar: {
+              type: 'candle_solid',
+              upColor: '#00c853', downColor: '#ff1744', noChangeColor: '#8a8d91',
+              upWickColor: '#00c853', downWickColor: '#ff1744', noChangeWickColor: '#8a8d91',
+              borderVisible: false
+            },
+            priceMark: {
+              last: {
+                show: true, color: '#f7bb35',
+                text: { color: '#17191a', backgroundColor: '#f7bb35', paddingLeft: 4, paddingRight: 4, paddingTop: 2, paddingBottom: 2, borderRadius: 2 }
+              },
+              high: { show: true, color: '#8f949e' },
+              low: { show: true, color: '#8f949e' }
+            },
+            tooltip: { showRule: 'none' }
+          },
+          indicator: { tooltip: { showRule: 'none' } },
+          xAxis: {
+            axisLine: { color: '#3a3f4b' },
+            tickLine: { color: '#3a3f4b' },
+            tickText: { color: '#9aa0aa', size: 11, family: 'sans-serif' }
+          },
+          yAxis: {
+            axisLine: { color: '#3a3f4b' },
+            tickLine: { color: '#3a3f4b' },
+            tickText: { color: '#9aa0aa', size: 11, family: 'sans-serif' }
+          },
+          crosshair: {
+            horizontal: {
+              line: { style: 'dashed', dashedValue: [3, 3], color: '#7c8494' },
+              text: { color: '#ffffff', backgroundColor: '#4b5566', borderRadius: 2 }
+            },
+            vertical: {
+              line: { style: 'dashed', dashedValue: [3, 3], color: '#7c8494' },
+              text: { color: '#ffffff', backgroundColor: '#4b5566', borderRadius: 2 }
+            }
+          },
+          separator: { color: '#3a3f4b', size: 1 }
+        }
+      });
+    });
+    if (!chart) return;
+    applyPrecision(state.lastPrice);
+    safe('subscribeCrosshair', function () {
+      chart.subscribeAction('onCrosshairChange', function (data) {
+        var candle = null;
+        if (data && data.kLineData) candle = data.kLineData;
+        else if (data && data.data && data.data.kLineData) candle = data.data.kLineData;
+        else if (data && typeof data.dataIndex === 'number' && typeof chart.getDataList === 'function') candle = chart.getDataList()[data.dataIndex];
+        if (!candle) candle = lastCandle();
+        updateInfo(candle);
+      });
+    });
+    safe('subscribeVisibleRange', function () {
+      chart.subscribeAction('onVisibleRangeChange', scheduleAutoScale);
+    });
+    safe('subscribeDataReady', function () {
+      chart.subscribeAction('onDataReady', function () {
+        applyPrecision(state.lastPrice);
+        scheduleAutoScale();
+      });
+    });
+    safe('subscribeZoom', function () {
+      chart.subscribeAction('onZoom', scheduleAutoScale);
+    });
+    safe('setLoadDataCallback', function () {
+      if (typeof chart.setLoadDataCallback === 'function') {
+        chart.setLoadDataCallback(function (params) {
+          if (!params || params.type !== 'backward') return;
+          var timestamp = oldestRealTimestamp();
+          if (timestamp) callBridge('requestMore', timestamp);
+          else stopLoadingMore();
+        });
+      } else if (typeof chart.loadMore === 'function') {
+        chart.loadMore(function () {
+          var timestamp = oldestRealTimestamp();
+          if (timestamp) callBridge('requestMore', timestamp);
+          else stopLoadingMore();
+        });
+      }
+    });
+    resizeChart();
+  }
+
+  function applyPrecision(reference) {
+    if (!chart) return;
+    safe('setPriceVolumePrecision', function () {
+      if (typeof chart.setPriceVolumePrecision === 'function') chart.setPriceVolumePrecision(pricePrecision(reference), 2);
+    });
+    safe('setPaneOptions', function () {
+      if (typeof chart.setPaneOptions === 'function') {
+        chart.setPaneOptions({ id: 'candle_pane', gap: { top: 0.05, bottom: 0.05 } });
+      }
+    });
+  }
+
+  function restoreDrawings(raw) {
+    var items = parseJson(raw, []);
+    if (!Array.isArray(items)) return;
+    items.forEach(function (item, index) {
+      if (!item || !item.name || !Array.isArray(item.points)) return;
+      safe('restoreOverlay', function () {
+        var id = chart.createOverlay({
+          name: item.name,
+          id: 'user_restored_' + index + '_' + Date.now(),
+          groupId: 'user',
+          lock: false,
+          points: item.points.map(function (point) {
+            var value = Number(point.value);
+            return { timestamp: nearestDisplayTimestamp(point.timestamp), value: isFinite(value) ? value : 0 };
+          })
+        });
+        if (id) userOverlayIds.push(id);
+      });
+    });
+  }
+
+  function saveDrawings() {
+    if (!chart || typeof chart.getOverlayById !== 'function') return;
+    var items = [];
+    userOverlayIds.forEach(function (id) {
+      var overlay = chart.getOverlayById(id);
+      if (!overlay) return;
+      items.push({
+        name: overlay.name,
+        points: (overlay.points || []).map(function (p) { return { timestamp: realTimestamp(p.timestamp), value: p.value }; })
+      });
+    });
+    callBridge('saveDrawings', state.symbol, JSON.stringify(items));
+  }
+
+  function drawPositionTool() {
+    if (!chart) return;
+    safe('positionTool', function () {
+      chart.removeOverlay({ groupId: 'position' });
+      var signal = state.signal;
+      if (!signal || !(Number(signal.timestamp) > 0) || !isFinite(Number(signal.entry)) || Number(signal.entry) <= 0) return;
+      var startTime = Number(signal.timestamp);
+      if (!isFinite(startTime) || startTime <= 0) return;
+      var last = lastCandle();
+      var endTime = Number(signal.closedAt) > 0
+        ? Number(signal.closedAt)
+        : (last ? realTimestamp(last.timestamp) : startTime);
+      if (!isFinite(endTime) || endTime <= startTime) endTime = startTime;
+      var entry = Number(signal.entry);
+      var currentPrice = Number(state.lastPrice) > 0 ? Number(state.lastPrice) : (last ? Number(last.close) : 0);
+      var isLong = String(signal.type || 'BUY').toUpperCase() !== 'SELL';
+      var inProfit = isLong ? currentPrice >= entry : currentPrice <= entry;
+      chart.createOverlay({
+        name: 'bbPosition',
+        id: 'signal_position',
+        groupId: 'position',
+        lock: true,
+        zLevel: 10,
+        points: [
+          { timestamp: displayTimeForRealTime(startTime), value: entry },
+          { timestamp: displayTimeForRealTime(endTime), value: entry }
+        ],
+        extendData: {
+          startTime: startTime,
+          endTime: endTime,
+          entry: entry,
+          stopLoss: Number(signal.stopLoss),
+          target1: Number(signal.target1),
+          target2: Number(signal.target2),
+          closed: Number(signal.closedAt) > 0,
+          currentPrice: currentPrice,
+          liveBoxColor: inProfit ? 'rgba(105,240,174,.3)' : 'rgba(255,23,68,.3)',
+          entryColor: '#FFFFFF',
+          stopColor: '#FF1744',
+          tp1Color: '#69F0AE',
+          tp2Color: '#00C853',
+          verticalColor: 'rgba(154,160,170,.5)'
+        }
+      });
+    });
+  }
+
+  function ensureSignalCandle() {
+    var signal = state.signal;
+    if (!signal || !signal.timestamp) {
+      drawPositionTool();
+      return;
+    }
+    if (signalLoadAttempts >= 24 || loadExhausted || hasCandleAtOrBefore(signal.timestamp)) {
+      drawPositionTool();
+      return;
+    }
+    var oldest = oldestRealTimestamp();
+    if (!oldest) {
+      drawPositionTool();
+      return;
+    }
+    signalLoadAttempts += 1;
+    callBridge('requestMore', oldest);
+  }
+
+  function drawSignalLines() {
+    if (!chart) return;
+    safe('signalLines', function () {
+      chart.removeOverlay({ groupId: 'signal' });
+      if (state.signal && Number(state.signal.entry) > 0) {
+        drawPositionTool();
+        return;
+      }
+      var last = lastCandle();
+      if (!last) return;
+      (state.signalLevels || []).forEach(function (level, index) {
+        var value = Number(level && level.value);
+        if (!isFinite(value) || value <= 0) return;
+        chart.createOverlay({
+          name: 'bbSignalLine',
+          id: 'signal_' + index,
+          groupId: 'signal',
+          lock: true,
+          points: [{ timestamp: last.timestamp, value: value }],
+          extendData: { label: (level && level.label) || '', color: (level && level.color) || '#ffffff' }
+        });
+      });
+    });
+  }
+
+  function indicatorLabel(name) {
+    var all = MAIN_INDICATORS.concat(SUB_INDICATORS);
+    for (var i = 0; i < all.length; i++) if (all[i].name === name) return all[i].label;
+    return name;
+  }
+
+  function syncIndicatorButtons() {
+    var buttons = document.querySelectorAll('#panel button[data-indicator]');
+    for (var i = 0; i < buttons.length; i++) {
+      var name = buttons[i].getAttribute('data-indicator');
+      buttons[i].classList.toggle('on', !!activeIndicators[name]);
+    }
+  }
+
+  function removeIndicator(name) {
+    if (!chart || !activeIndicators[name]) return;
+    var item = activeIndicators[name];
+    safe('removeIndicator ' + name, function () {
+      if (item.main) chart.removeIndicator('candle_pane', name);
+      else chart.removeIndicator(item.paneId, name);
+    });
+    delete activeIndicators[name];
+    syncIndicatorButtons();
+    resizeChart();
+  }
+
+  function addIndicator(name) {
+    if (!chart) return;
+    var main = MAIN_INDICATORS.some(function (item) { return item.name === name; });
+    var paneId = main ? 'candle_pane' : 'pane_' + name.toLowerCase();
+    safe('createIndicator ' + name, function () {
+      var created = main
+        ? chart.createIndicator(name, true, { id: 'candle_pane' })
+        : chart.createIndicator(name, false, { id: paneId, height: 110, minHeight: 70, dragEnabled: true, position: 'bottom' });
+      if (created === null || created === undefined) throw new Error('createIndicator returned null');
+      activeIndicators[name] = { main: main, paneId: paneId };
+    });
+    syncIndicatorButtons();
+    resizeChart();
+  }
+
+  function toggleIndicator(name) {
+    if (!chart) return;
+    if (name === 'VOL' && !state.hasVolume) {
+      callBridge('showToast', 'حجم برای این نماد موجود نیست');
+      return;
+    }
+    if (activeIndicators[name]) removeIndicator(name);
+    else addIndicator(name);
+  }
+
+  function removeAllIndicators() {
+    if (!chart) return;
+    var names = Object.keys(activeIndicators);
+    names.forEach(removeIndicator);
+    callBridge('showToast', 'اندیکاتورها حذف شدند');
+  }
+
+  function buildIndicatorPanel() {
+    var panel = document.getElementById('panel');
+    if (!panel) return;
+    var html = '<button class="close" type="button" data-action="closePanel">×</button>';
+    html += '<div class="group"><button class="wide" data-action="clearIndicators">حذف همه اندیکاتورها</button></div>';
+    html += '<div class="group"><div class="label">روی چارت</div>';
+    MAIN_INDICATORS.forEach(function (item) {
+      html += '<div class="row"><button data-indicator="' + item.name + '">' + item.label + '</button><button class="remove" data-remove="' + item.name + '">×</button></div>';
+    });
+    html += '</div><div class="group"><div class="label">زیر چارت</div>';
+    SUB_INDICATORS.forEach(function (item) {
+      if (item.volumeOnly && !state.hasVolume) return;
+      html += '<div class="row"><button data-indicator="' + item.name + '">' + item.label + '</button><button class="remove" data-remove="' + item.name + '">×</button></div>';
+    });
+    html += '</div>';
+    panel.innerHTML = html;
+    panelMode = 'indicators';
+    syncIndicatorButtons();
+  }
+
+  function buildDrawingPanel() {
+    var panel = document.getElementById('panel');
+    if (!panel) return;
+    var html = '<button class="close" type="button" data-action="closePanel">×</button>';
+    html += '<div class="group"><div class="label">ابزار رسم</div>';
+    DRAW_TOOLS.forEach(function (tool) {
+      html += '<button class="tool" data-tool="' + tool.name + '">' + tool.icon + '<span>' + tool.label + '</span></button>';
+    });
+    html += '</div><div class="group">';
+    html += '<button class="wide" data-action="clearLast">' + Svg.undo + ' پاک کردن آخرین رسم</button>';
+    html += '<button class="wide" data-action="clearAll">' + Svg.trash + ' پاک کردن همه رسمها</button>';
+    html += '</div>';
+    panel.innerHTML = html;
+    panelMode = 'drawing';
+  }
+
+  function selectTool(name) {
+    if (!chart) return;
+    safe('createOverlay ' + name, function () {
+      var id = chart.createOverlay({
+        name: name,
+        id: 'user_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+        groupId: 'user',
+        lock: false,
+        onDrawEnd: function () {
+          saveDrawings();
+          var status = document.getElementById('toolStatus');
+          if (status) status.style.display = 'none';
+        }
+      });
+      if (!id) throw new Error('createOverlay returned null');
+      userOverlayIds.push(id);
+      var label = DRAW_TOOLS.filter(function (tool) { return tool.name === name; })[0];
+      var status = document.getElementById('toolStatus');
+      if (status) {
+        status.textContent = 'ابزار: ' + ((label && label.label) || name);
+        status.style.display = 'block';
+      }
+    });
+  }
+
+  function clearLastDrawing() {
+    if (!chart || !userOverlayIds.length) return;
+    var id = userOverlayIds.pop();
+    safe('removeOverlay', function () { chart.removeOverlay(id); });
+    saveDrawings();
+  }
+
+  function clearAllDrawings() {
+    if (!chart) return;
+    safe('removeOverlay group', function () { chart.removeOverlay({ groupId: 'user' }); });
+    userOverlayIds = [];
+    saveDrawings();
+  }
+
+  function closePanel() {
+    var panel = document.getElementById('panel');
+    var backdrop = document.getElementById('panelBackdrop');
+    if (panel) panel.style.display = 'none';
+    if (backdrop) backdrop.style.display = 'none';
+    panelMode = '';
+  }
+
+  function openPanel(mode) {
+    var panel = document.getElementById('panel');
+    var backdrop = document.getElementById('panelBackdrop');
+    if (!panel) return;
+    if (panelMode === mode && panel.style.display === 'block') {
+      closePanel();
+      return;
+    }
+    if (mode === 'indicators') buildIndicatorPanel();
+    else buildDrawingPanel();
+    panel.style.display = 'block';
+    if (backdrop) backdrop.style.display = 'block';
+    var status = document.getElementById('toolStatus');
+    if (status) status.style.display = 'none';
+  }
+
+  function handlePanelClick(event) {
+    var panel = document.getElementById('panel');
+    if (!panel) return;
+    var button = event.target;
+    while (button && button !== panel && button.tagName !== 'BUTTON') button = button.parentNode;
+    if (!button || button === panel || button.tagName !== 'BUTTON') return;
+    var indicator = button.getAttribute('data-indicator');
+    var remove = button.getAttribute('data-remove');
+    var tool = button.getAttribute('data-tool');
+    var action = button.getAttribute('data-action');
+    if (action === 'closePanel') closePanel();
+    else if (indicator) toggleIndicator(indicator);
+    else if (remove) removeIndicator(remove);
+    else if (tool) {
+      selectTool(tool);
+      closePanel();
+    } else if (action === 'clearIndicators') removeAllIndicators();
+    else if (action === 'clearLast') clearLastDrawing();
+    else if (action === 'clearAll') clearAllDrawings();
+  }
+
+  function setupPriceAxis() {
+    var strip = document.getElementById('priceAxisTouch');
+    var button = document.getElementById('autoScaleBtn');
+    if (button) button.addEventListener('click', function () {
+      if (autoScaleEnabled) {
+        autoScaleEnabled = false;
+        syncAutoButton();
+      } else {
+        restoreAutoScale();
+      }
+    });
+    if (!strip) return;
+    strip.addEventListener('pointerdown', function (event) {
+      if (event.button !== undefined && event.button !== 0) return;
+      if (event.preventDefault) event.preventDefault();
+      priceDrag = { y: event.clientY, last: event.clientY };
+      if (strip.setPointerCapture) {
+        try { strip.setPointerCapture(event.pointerId); } catch (e) { }
+      }
+    }, { passive: false });
+    strip.addEventListener('pointermove', function (event) {
+      if (!priceDrag || typeof event.clientY !== 'number') return;
+      if (event.preventDefault) event.preventDefault();
+      var delta = event.clientY - priceDrag.last;
+      priceDrag.last = event.clientY;
+      var axis = priceAxis();
+      if (!axis || typeof axis.getRange !== 'function') return;
+      var range = axis.getRange();
+      if (!range || !isFinite(range.from) || !isFinite(range.to) || range.to <= range.from) return;
+      autoScaleEnabled = false;
+      syncAutoButton();
+      var factor = Math.exp(delta / (axisHeight() * 1.2));
+      factor = Math.max(0.25, Math.min(4, factor));
+      var center = (range.from + range.to) / 2;
+      var half = (range.to - range.from) * factor / 2;
+      setManualYRange(center - half, center + half);
+    }, { passive: false });
+    var finishDrag = function (event) {
+      if (!priceDrag) return;
+      priceDrag = null;
+      var now = Date.now();
+      var y = typeof event.clientY === 'number' ? event.clientY : 0;
+      if (now - lastAxisTap.time < 320 && Math.abs(y - lastAxisTap.y) < 32) {
+        restoreAutoScale();
+        lastAxisTap.time = 0;
+      } else {
+        lastAxisTap.time = now;
+        lastAxisTap.y = y;
+      }
+    };
+    strip.addEventListener('pointerup', finishDrag);
+    strip.addEventListener('pointercancel', function () { priceDrag = null; });
+    strip.addEventListener('dblclick', function (event) {
+      if (event.preventDefault) event.preventDefault();
+      restoreAutoScale();
+    });
+
+    var chartDiv = document.getElementById('chart');
+    var chartPriceDrag = null;
+    var chartTimeDrag = null;
+    if (chartDiv) {
+      chartDiv.addEventListener('pointerdown', function (event) {
+        if (event.button !== undefined && event.button !== 0) return;
+        var rect = chartDiv.getBoundingClientRect();
+        var x = event.clientX - rect.left;
+        var y = event.clientY - rect.top;
+        if (x > rect.width - 64) {
+          if (event.preventDefault) event.preventDefault();
+          chartPriceDrag = { y: event.clientY, last: event.clientY };
+          if (chartDiv.setPointerCapture) {
+            try { chartDiv.setPointerCapture(event.pointerId); } catch (e) { }
+          }
+        } else {
+          if (event.preventDefault) event.preventDefault();
+          chartTimeDrag = { x: event.clientX, last: event.clientX };
+          if (chartDiv.setPointerCapture) {
+            try { chartDiv.setPointerCapture(event.pointerId); } catch (e) { }
+          }
+        }
+      }, { passive: false });
+      chartDiv.addEventListener('pointermove', function (event) {
+        if (chartPriceDrag && typeof event.clientY === 'number') {
+          if (event.preventDefault) event.preventDefault();
+          var deltaY = event.clientY - chartPriceDrag.last;
+          chartPriceDrag.last = event.clientY;
+          var axis = priceAxis();
+          if (!axis || typeof axis.getRange !== 'function') return;
+          var range = axis.getRange();
+          if (!range || !isFinite(range.from) || !isFinite(range.to) || range.to <= range.from) return;
+          autoScaleEnabled = false;
+          syncAutoButton();
+          var span = range.to - range.from;
+          var shift = (deltaY / axisHeight()) * span;
+          var newFrom = Math.max(0, range.from + shift);
+          var newTo = range.to + shift;
+          setManualYRange(newFrom, newTo);
+        } else if (chartTimeDrag && typeof event.clientX === 'number') {
+          if (event.preventDefault) event.preventDefault();
+          var deltaX = event.clientX - chartTimeDrag.last;
+          chartTimeDrag.last = event.clientX;
+          horizontalZoom(-deltaX);
+        }
+      }, { passive: false });
+      var finishChartDrag = function (event) {
+        chartPriceDrag = null;
+        chartTimeDrag = null;
+      };
+      chartDiv.addEventListener('pointerup', finishChartDrag);
+      chartDiv.addEventListener('pointercancel', finishChartDrag);
+    }
+  }
+
+  function setupPanel() {
+    var panel = document.getElementById('panel');
+    var backdrop = document.getElementById('panelBackdrop');
+    if (panel) panel.addEventListener('click', handlePanelClick);
+    if (backdrop) backdrop.addEventListener('click', closePanel);
+    setupPriceAxis();
+    window.addEventListener('resize', resizeChart);
+    if (typeof ResizeObserver === 'function') {
+      try {
+        new ResizeObserver(resizeChart).observe(document.getElementById('chart'));
+      } catch (e) {
+        report('ResizeObserver', e);
+      }
+    }
+    syncAutoButton();
+  }
+
+  function resetDynamicState() {
+    Object.keys(activeIndicators).forEach(function (name) {
+      var item = activeIndicators[name];
+      safe('reset ' + name, function () {
+        if (item.main) chart.removeIndicator('candle_pane', name);
+        else chart.removeIndicator(item.paneId, name);
+      });
+    });
+    activeIndicators = {};
+    userOverlayIds = [];
+    safe('reset overlays', function () {
+      chart.removeOverlay({ groupId: 'user' });
+      chart.removeOverlay({ groupId: 'signal' });
+      chart.removeOverlay({ groupId: 'position' });
+    });
+    var status = document.getElementById('toolStatus');
+    if (status) status.style.display = 'none';
+    closePanel();
+    autoScaleEnabled = true;
+    syncAutoButton();
+  }
+
+  function applyInitial(payload) {
+    state = {
+      symbol: payload.symbol || '',
+      market: payload.market || '',
+      timeframe: payload.timeframe || '1h',
+      hasVolume: !!payload.hasVolume,
+      hasMore: !!payload.hasMore,
+      signalLevels: Array.isArray(payload.signalLevels) ? payload.signalLevels : [],
+      signal: payload.signal && typeof payload.signal === 'object' ? payload.signal : null,
+      lastPrice: 0
+    };
+    var candles = rebaseInitialCandles(normalizeCandles(payload.candles));
+    if (!chart) initChart();
+    if (!chart) return;
+    resetDynamicState();
+    applyPrecision(state.lastPrice);
+    safe('applyNewData', function () { chart.applyNewData(candles, !!state.hasMore); });
+    restoreDrawings(payload.drawings);
+    drawSignalLines();
+    ensureSignalCandle();
+    updateInfo(lastCandle());
+    setTimeout(resizeChart, 60);
+    scheduleAutoScale();
+  }
+
+  window.bbInit = function (configJson, candlesJson, drawingsJson) {
+    var config = parseJson(configJson, {});
+    var candles = parseJson(candlesJson, []);
+    var drawings = parseJson(drawingsJson, []);
+    applyInitial({
+      symbol: config.symbol || '',
+      market: config.market || '',
+      timeframe: config.timeframe || '1h',
+      hasVolume: !!config.hasVolume,
+      hasMore: !!config.hasMore,
+      signalLevels: config.signalLevels || [],
+      signal: config.signal || null,
+      candles: candles,
+      drawings: drawings
+    });
+  };
+
+  window.bbInitFromBridge = function () {
+    var payload = parseJson(bridgeValue('getPendingInitJson'), {});
+    var config = payload.config || {};
+    applyInitial({
+      symbol: config.symbol || '',
+      market: config.market || '',
+      timeframe: config.timeframe || '1h',
+      hasVolume: !!config.hasVolume,
+      hasMore: !!config.hasMore,
+      signalLevels: config.signalLevels || [],
+      signal: config.signal || null,
+      candles: payload.candles || [],
+      drawings: payload.drawings || []
+    });
+    callBridge('onChartReady');
+  };
+
+  window.bbUpdateLiveCandle = function (candlesJson) {
+    if (!chart) return;
+    var candles = rebaseLiveCandles(normalizeCandles(parseJson(candlesJson, [])));
+    if (!candles.length) {
+      updateInfo(lastCandle());
+      return;
+    }
+    safe('updateData', function () {
+      candles.forEach(function (candle) { chart.updateData(candle); });
+    });
+    applyPrecision(state.lastPrice);
+    drawSignalLines();
+    updateInfo(lastCandle());
+    callBridge('onDataUpdated');
+    scheduleAutoScale();
+  };
+
+  window.bbUpdateLatest = window.bbUpdateLiveCandle;
+
+  window.bbAppendMore = function (candlesJson, hasMore) {
+    if (!chart) return;
+    var candles = rebaseOlderCandles(normalizeCandles(parseJson(candlesJson, []), false));
+    if (!candles.length) {
+      stopLoadingMore();
+      return;
+    }
+    safe('applyMoreData', function () { chart.applyMoreData(candles, !!hasMore); });
+    if (!hasMore) stopLoadingMore();
+    drawSignalLines();
+    ensureSignalCandle();
+    callBridge('onDataUpdated');
+    resizeChart();
+  };
+
+  window.bbStopLoadingMore = function () {
+    stopLoadingMore();
+  };
+
+  window.bbToggleIndicatorPanel = function () { openPanel('indicators'); };
+  window.bbToggleDrawingPanel = function () { openPanel('drawing'); };
+  window.bbClosePanel = closePanel;
+  window.bbSelectTool = function (name) {
+    closePanel();
+    selectTool(name);
+  };
+  window.bbRestoreAutoScale = restoreAutoScale;
+  window.bbResize = resizeChart;
+
+  setupPanel();
+})();
+</script>
+</body>
+</html>

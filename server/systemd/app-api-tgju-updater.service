@@ -1,0 +1,7 @@
+[Unit]
+Description=App API TGJU updater
+After=network-online.target
+
+[Service]
+WorkingDirectory=/opt/bazarbanai/app-api
+ExecStart=/opt/bazarbanai/venv/bin/python3 /opt/bazarbanai/app-api/updater_tgju.py

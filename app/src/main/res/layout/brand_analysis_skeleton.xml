@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ir.mjahmadi.bazarban.ai.ui.loading.BrandSkeletonView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/llLoading"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="14dp"
+    android:visibility="gone">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:justificationMode="inter_word"
+        android:text="در حال پردازش داده‌ها و تحلیل هوشمند..."
+        android:textColor="@color/gold_light"
+        android:textSize="13sp" />
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="82dp"
+        android:layout_marginTop="12dp"
+        android:background="@drawable/bg_brand_skeleton_card"
+        android:clipToOutline="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_vertical"
+            android:orientation="vertical"
+            android:padding="14dp">
+
+            <View
+                android:layout_width="150dp"
+                android:layout_height="10dp"
+                android:background="@drawable/bg_skeleton_line" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="9dp"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/bg_skeleton_line" />
+
+            <View
+                android:layout_width="210dp"
+                android:layout_height="9dp"
+                android:layout_marginTop="7dp"
+                android:background="@drawable/bg_skeleton_line" />
+        </LinearLayout>
+
+        <View
+            android:id="@+id/shimmer1"
+            android:layout_width="96dp"
+            android:layout_height="match_parent"
+            android:background="@drawable/brand_shimmer" />
+    </FrameLayout>
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="82dp"
+        android:layout_marginTop="10dp"
+        android:background="@drawable/bg_brand_skeleton_card"
+        android:clipToOutline="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_vertical"
+            android:orientation="vertical"
+            android:padding="14dp">
+
+            <View
+                android:layout_width="120dp"
+                android:layout_height="10dp"
+                android:background="@drawable/bg_skeleton_line" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="9dp"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/bg_skeleton_line" />
+
+            <View
+                android:layout_width="180dp"
+                android:layout_height="9dp"
+                android:layout_marginTop="7dp"
+                android:background="@drawable/bg_skeleton_line" />
+        </LinearLayout>
+
+        <View
+            android:id="@+id/shimmer2"
+            android:layout_width="96dp"
+            android:layout_height="match_parent"
+            android:background="@drawable/brand_shimmer" />
+    </FrameLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:gravity="center"
+        android:orientation="horizontal">
+
+        <View
+            android:id="@+id/pulseDot"
+            android:layout_width="8dp"
+            android:layout_height="8dp"
+            android:background="@drawable/brand_halo" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:text="نبض بازار در حال بررسی است"
+            android:textColor="@color/text_secondary"
+            android:textSize="11sp" />
+    </LinearLayout>
+</ir.mjahmadi.bazarban.ai.ui.loading.BrandSkeletonView>

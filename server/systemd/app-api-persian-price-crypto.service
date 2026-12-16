@@ -1,0 +1,6 @@
+[Unit]
+Description=Run App API Persian price crypto updater
+
+[Service]
+WorkingDirectory=/opt/bazarbanai/app-api
+ExecStart=/opt/bazarbanai/venv/bin/python3 /opt/bazarbanai/app-api/updater_persian_price_crypto.py

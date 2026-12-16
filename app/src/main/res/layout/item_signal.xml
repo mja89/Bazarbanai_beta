@@ -1,0 +1,508 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_margin="8dp"
+    app:cardBackgroundColor="@color/header_bg"
+    app:cardCornerRadius="12dp"
+    app:cardElevation="2dp"
+    app:strokeColor="#2A2E34"
+    app:strokeWidth="1dp">
+
+    <LinearLayout
+        android:id="@+id/cardContent"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:background="@drawable/bg_signal_card"
+        android:padding="12dp">
+
+        <LinearLayout
+            android:id="@+id/boxHeader"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="@drawable/bg_signal_box"
+            android:padding="12dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+
+                <TextView
+                    android:id="@+id/tvTypeBadge"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_signal_badge_buy"
+                    android:paddingStart="10dp"
+                    android:paddingEnd="10dp"
+                    android:paddingTop="4dp"
+                    android:paddingBottom="4dp"
+                    android:text="خرید"
+                    android:textColor="@color/white"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvMarketName"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="8dp"
+                    android:text="کریپتو فیوچرز"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <ImageButton
+                    android:id="@+id/btnChart"
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="نمودار کندل سیگنال"
+                    android:padding="6dp"
+                    android:src="@drawable/ic_chart" />
+
+                <ImageButton
+                    android:id="@+id/btnShare"
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
+                    android:layout_marginStart="2dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="اشتراک گذاری سیگنال"
+                    android:padding="6dp"
+                    android:src="@drawable/ic_share" />
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:baselineAligned="false"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+
+                <ir.mjahmadi.bazarban.ai.ui.widget.AutoFitTextView
+                    android:id="@+id/tvSymbol"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="BTCUSDT"
+                    android:textColor="@color/white"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvTimeframe"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_signal_status"
+                    android:paddingStart="8dp"
+                    android:paddingEnd="8dp"
+                    android:paddingTop="3dp"
+                    android:paddingBottom="3dp"
+                    android:text="1h"
+                    android:textColor="@color/gold_light"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+
+            </LinearLayout>
+
+            <ir.mjahmadi.bazarban.ai.ui.widget.AutoFitTextView
+                android:id="@+id/tvConfidence"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="حجم سبد ۵٪ — ضریب اطمینان ۸۵٪"
+                android:textColor="@color/text_secondary"
+                android:textSize="11sp" />
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/boxLevels"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="vertical"
+            android:background="@drawable/bg_signal_box"
+            android:padding="10dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="سطوح معامله"
+                android:textColor="@color/gold_light"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:baselineAligned="false"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="3dp"
+                    android:orientation="vertical"
+                    android:background="@drawable/bg_signal_metric_entry"
+                    android:padding="6dp">
+
+                    <TextView
+                        android:id="@+id/lblEntry"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="ورود"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="9sp"
+                        android:gravity="center" />
+
+                    <ir.mjahmadi.bazarban.ai.ui.widget.AutoFitTextView
+                        android:id="@+id/tvEntry"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="3dp"
+                        android:text="—"
+                        android:textColor="@color/white"
+                        android:textSize="12sp"
+                        android:textStyle="bold"
+                        android:gravity="center" />
+
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="3dp"
+                    android:orientation="vertical"
+                    android:background="@drawable/bg_signal_metric_sl"
+                    android:padding="6dp">
+
+                    <TextView
+                        android:id="@+id/lblStopLoss"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="حد ضرر SL"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="9sp"
+                        android:gravity="center" />
+
+                    <ir.mjahmadi.bazarban.ai.ui.widget.AutoFitTextView
+                        android:id="@+id/tvStopLoss"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="3dp"
+                        android:text="—"
+                        android:textColor="#FF6B81"
+                        android:textSize="12sp"
+                        android:textStyle="bold"
+                        android:gravity="center" />
+
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="3dp"
+                    android:orientation="vertical"
+                    android:background="@drawable/bg_signal_metric_tp1"
+                    android:padding="6dp">
+
+                    <TextView
+                        android:id="@+id/lblTarget1"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="حد سود ۱ TP1"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="9sp"
+                        android:gravity="center" />
+
+                    <ir.mjahmadi.bazarban.ai.ui.widget.AutoFitTextView
+                        android:id="@+id/tvTarget1"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="3dp"
+                        android:text="—"
+                        android:textColor="#4ADE80"
+                        android:textSize="12sp"
+                        android:textStyle="bold"
+                        android:gravity="center" />
+
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:background="@drawable/bg_signal_metric_tp2"
+                    android:padding="6dp">
+
+                    <TextView
+                        android:id="@+id/lblTarget2"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="حد سود ۲ TP2"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="9sp"
+                        android:gravity="center" />
+
+                    <ir.mjahmadi.bazarban.ai.ui.widget.AutoFitTextView
+                        android:id="@+id/tvTarget2"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="3dp"
+                        android:text="—"
+                        android:textColor="#16A34A"
+                        android:textSize="12sp"
+                        android:textStyle="bold"
+                        android:gravity="center" />
+
+                </LinearLayout>
+
+            </LinearLayout>
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/boxStatus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="vertical"
+            android:background="@drawable/bg_signal_box_pending"
+            android:padding="12dp">
+
+            <TextView
+                android:id="@+id/tvStatus"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_signal_status"
+                android:paddingStart="10dp"
+                android:paddingEnd="10dp"
+                android:paddingTop="4dp"
+                android:paddingBottom="4dp"
+                android:text="در انتظار ورود"
+                android:textColor="@color/gold_light"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:id="@+id/boxPending"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:orientation="vertical">
+
+                <ir.mjahmadi.bazarban.ai.ui.widget.AutoFitTextView
+                    android:id="@+id/tvPendingPrice"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="قیمت فعلی: —"
+                    android:textColor="@color/white"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/tvEntryTimer"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:textColor="@color/gold_light"
+                    android:textSize="10sp"
+                    android:visibility="gone" />
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/boxActive"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <ir.mjahmadi.bazarban.ai.ui.widget.AutoFitTextView
+                    android:id="@+id/tvEntryInfo"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingVertical="3dp"
+                    android:text="ورود: —"
+                    android:textColor="@color/white"
+                    android:textSize="11sp" />
+
+                <ir.mjahmadi.bazarban.ai.ui.widget.AutoFitTextView
+                    android:id="@+id/tvCurrentInfo"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingVertical="3dp"
+                    android:text="قیمت فعلی: —"
+                    android:textColor="@color/white"
+                    android:textSize="11sp" />
+
+                <ir.mjahmadi.bazarban.ai.ui.widget.AutoFitTextView
+                    android:id="@+id/tvTp1Info"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingVertical="3dp"
+                    android:text="هدف ۱: در انتظار"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="11sp" />
+
+                <ir.mjahmadi.bazarban.ai.ui.widget.AutoFitTextView
+                    android:id="@+id/tvTp2Info"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingVertical="3dp"
+                    android:text="هدف ۲: در انتظار"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="11sp" />
+
+                <ir.mjahmadi.bazarban.ai.ui.widget.AutoFitTextView
+                    android:id="@+id/tvActiveNote"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingVertical="3dp"
+                    android:text="سیگنال فعال"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="10sp" />
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/boxClosed"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <ir.mjahmadi.bazarban.ai.ui.widget.AutoFitTextView
+                    android:id="@+id/tvClosedInfo"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingVertical="3dp"
+                    android:text="وضعیت نهایی: —"
+                    android:textColor="@color/white"
+                    android:textSize="11sp" />
+
+                <ir.mjahmadi.bazarban.ai.ui.widget.AutoFitTextView
+                    android:id="@+id/tvClosedResult"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingVertical="3dp"
+                    android:text="نتیجه نهایی: —"
+                    android:textColor="@color/white"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <ir.mjahmadi.bazarban.ai.ui.widget.AutoFitTextView
+                    android:id="@+id/tvClosedSummary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingVertical="4dp"
+                    android:text="معامله بسته شد"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="10sp" />
+
+            </LinearLayout>
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/boxReason"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="vertical"
+            android:background="@drawable/bg_signal_box"
+            android:padding="10dp">
+
+            <TextView
+                android:id="@+id/tvStrategyBadge"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textColor="@color/gold_light"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
+
+            <ir.mjahmadi.bazarban.ai.ui.widget.AutoFitTextView
+                android:id="@+id/tvReason"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:textColor="@color/text_secondary"
+                android:textSize="11sp" />
+
+            <ir.mjahmadi.bazarban.ai.ui.widget.AutoFitTextView
+                android:id="@+id/tvProfit"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:textColor="#4ADE80"
+                android:textSize="11sp" />
+
+            <TextView
+                android:id="@+id/tvTimestamp"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:textColor="@color/neutral_gray"
+                android:textSize="9sp"
+                android:gravity="end" />
+
+            <TextView
+                android:id="@+id/tvIssuedCount"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:textColor="@color/neutral_gray"
+                android:textSize="9sp"
+                android:textStyle="italic"
+                android:gravity="end"
+                android:visibility="gone" />
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/boxWarning"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:background="@drawable/bg_signal_warning"
+            android:padding="10dp">
+
+            <ImageView
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:src="@android:drawable/ic_dialog_alert"
+                android:tint="#F59E0B"
+                android:contentDescription="هشدار مدیریت ریسک" />
+
+            <ir.mjahmadi.bazarban.ai.ui.widget.AutoFitTextView
+                android:id="@+id/tvWarning"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="8dp"
+                android:textColor="#E8C36A"
+                android:textSize="10sp" />
+
+        </LinearLayout>
+
+    </LinearLayout>
+
+</com.google.android.material.card.MaterialCardView>

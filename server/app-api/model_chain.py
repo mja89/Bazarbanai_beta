@@ -1,0 +1,15 @@
+DEFAULT_MODEL_CHAIN = (
+    "grok-cli/grok-4.7,"
+    "gc/grok-4.6,"
+    "gc/grok-composer-2.5-fast,"
+    "gc/grok-4.5,"
+    "gc/grok-4.7,"
+    "gemini/gemini-3.6-flash,"
+    "gemini/gemini-3.1-flash-lite-preview,"
+    "gemini/gemini-flash-lite-latest,"
+    "gemini/gemini-3.1-flash-lite,"
+    "gemini/gemini-4-hydrogen,"
+    "gemini/gemma-4-26b-a4b-it,"
+    "gemini/gemini-flash-latest,"
+    "kiro/deepseek-3.2"
+)
