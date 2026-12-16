@@ -5,7 +5,7 @@
 =============================
 اندیکاتورها همچنان الگوریتمی محاسبه می‌شوند، اما صدور نهایی سیگنال
 (برای سمبل‌هایی که امتیاز الگوریتمی از آستانه گذشته) با مشورت مدل
-OmniRoute انجام می‌شود تا سوابق سیگنال‌های قبلی همان سمبل و قوانین
+ai-gateway انجام می‌شود تا سوابق سیگنال‌های قبلی همان سمبل و قوانین
 صدور (فاصله زمانی، درصد تغییر) نیز در تصمیم لحاظ شود.
 
 این ماژول ناهمگام است: اولین بار سیگنال الگوریتمی بلافاصله صادر می‌شود
@@ -23,12 +23,12 @@ import learning
 from chat_memory import manager_notes_block
 from model_chain import DEFAULT_MODEL_CHAIN
 
-DATA_DIR = "/opt/bazarbanai/app-api"
+DATA_DIR = "/opt/app/"
 
-OMNIROUTE_API_BASE = os.environ.get("OMNIROUTE_API_BASE", "http://127.0.0.1:20128").strip().rstrip("/")
-OMNIROUTE_API_KEY = os.environ.get("OMNIROUTE_API_KEY", "").strip()
-OMNIROUTE_ENABLED = os.environ.get("OMNIROUTE_ENABLED", "1").strip() not in ("", "0", "false", "False", "no")
-AI_MODELS = [m.strip() for m in os.environ.get("OMNIROUTE_MODELS", DEFAULT_MODEL_CHAIN).split(",") if m.strip()]
+ai-gateway_API_BASE = os.environ.get("ai-gateway_API_BASE", "http://127.0.0.1:PORT").strip().rstrip("/")
+ai-gateway_API_KEY = os.environ.get("ai-gateway_API_KEY", "").strip()
+ai-gateway_ENABLED = os.environ.get("ai-gateway_ENABLED", "1").strip() not in ("", "0", "false", "False", "no")
+AI_MODELS = [m.strip() for m in os.environ.get("ai-gateway_MODELS", DEFAULT_MODEL_CHAIN).split(",") if m.strip()]
 
 TEHRAN_TZ = timezone(timedelta(hours=3, minutes=30))
 
@@ -294,9 +294,9 @@ def _call_ai(system_text, user_text):
     امنی‌روت با REQUIRE_API_KEY=false کلیدِ خالی را ۴۰۱ می‌کند.
     زنجیرهٔ مدل و سلامت‌سنجی از updater_smart گرفته می‌شود تا فالبک مشترک باشد.
     """
-    if not OMNIROUTE_ENABLED:
+    if not ai-gateway_ENABLED:
         return None, None
-    url = f"{OMNIROUTE_API_BASE}/v1/chat/completions"
+    url = f"{ai-gateway_API_BASE}/v1/chat/completions"
     _mark_model_result = None
     try:
         from updater_smart import _build_model_chain, _mark_model_result as _mmr
@@ -315,8 +315,8 @@ def _call_ai(system_text, user_text):
             "max_tokens": 2048,
         }).encode("utf-8")
         headers = {"Content-Type": "application/json", "User-Agent": "BazarBan/1.0"}
-        if OMNIROUTE_API_KEY:
-            headers["Authorization"] = f"Bearer {OMNIROUTE_API_KEY}"
+        if ai-gateway_API_KEY:
+            headers["Authorization"] = f"Bearer {ai-gateway_API_KEY}"
         try:
             req = urllib.request.Request(url, data=body, headers=headers, method="POST")
             with urllib.request.urlopen(req, timeout=120) as r:

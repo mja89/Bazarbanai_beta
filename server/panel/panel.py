@@ -8,14 +8,14 @@
 
 نصب/اجرا:
     panel/panel.py  →  پورت 8080
-    SQLite: /opt/bazarbanai/data/bazarban.db
-    لاگین: ADMIN_USERNAME / ADMIN_PASSWORD (از env)
+    SQLite: /opt/app/
+    لاگین با متغیرهای محیطی
 
 systemd:
     [Service]
     Environment=ADMIN_USERNAME=admin
-    Environment=ADMIN_PASSWORD=...
-    ExecStart=/usr/bin/python3 /opt/bazarbanai/panel/panel.py
+    Environment=ADMIN_PASSWORD=<redacted>
+    ExecStart=/usr/bin/python3 /opt/app/
 """
 import os
 import re
@@ -35,15 +35,15 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(
 import db_schema
 
 PORT = int(os.environ.get("PANEL_PORT", "5353"))
-DB_PATH = os.environ.get("PANEL_DB", "/opt/bazarbanai/data/bazarban.db")
-ADMIN_USERNAME = os.environ.get("ADMIN_USERNAME", "mja89")
-ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "Ma13701372")
-SESSION_SECRET = os.environ.get("SESSION_SECRET", "c329be58efe051c0d345db7c4baff3d2e5efe0b7375fdaaa1df698427f50f9b5")
+DB_PATH = os.environ.get("PANEL_DB", "bazarban.db")
+ADMIN_USERNAME = os.environ.get("ADMIN_USERNAME", "admin")
+ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "change-me")
+SESSION_SECRET = os.environ.get("SESSION_SECRET", "change-me")
 # اتصال پنل به اندپوینت تأیید/رد سرور اصلی
-PANEL_API_BASE = os.environ.get("PANEL_API_BASE", "http://127.0.0.1:9000").rstrip("/")
-PANEL_BOT_SECRET = os.environ.get("BOT_API_SECRET", "a1fdb69116cdcc770bf881afc2711631a1a2a4f0dcd5ddc4")
-# اتصال چت پنل به OmniRoute (همان درگاه مدل سرور اصلی)
-OMNIROUTE_API_BASE = os.environ.get("OMNIROUTE_API_BASE", "http://127.0.0.1:20128").strip().rstrip("/")
+PANEL_API_BASE = os.environ.get("PANEL_API_BASE", "http://127.0.0.1:PORT").rstrip("/")
+PANEL_BOT_SECRET = os.environ.get("BOT_API_SECRET", "")
+# اتصال چت پنل به ai-gateway (همان درگاه مدل سرور اصلی)
+ai-gateway_API_BASE = os.environ.get("ai-gateway_API_BASE", "http://127.0.0.1:PORT").strip().rstrip("/")
 # زنجیره مدل‌ها: kiro اصلی است؛ بقیه fallback رایگان‌اند
 # (اگر یکی rate-limit یا خالی جواب دهد، بعدی تست می‌شود).
 DEFAULT_MODEL_CHAIN = (
@@ -53,7 +53,7 @@ DEFAULT_MODEL_CHAIN = (
     "openrouter/inclusionai/ling-3.0-flash-sante:free,"
     "openrouter/nvidia/nemotron-3.5-lightning:free"
 )
-APP_DIR = os.environ.get("Bazarban_APP_DIR", "/opt/bazarbanai/app-api")
+APP_DIR = os.environ.get("Bazarban_APP_DIR", "/opt/app/")
 _zwnj_fn = [None]
 
 
@@ -72,13 +72,13 @@ def zwnj_fix(text):
         return text
 
 
-OMNIROUTE_RETRY_GAP = int(os.environ.get("OMNIROUTE_RETRY_GAP", "5"))
-OMNIROUTE_MODELS = [m.strip() for m in os.environ.get("OMNIROUTE_MODELS", DEFAULT_MODEL_CHAIN).split(",") if m.strip()]
-OMNIROUTE_TIMEOUT = int(os.environ.get("OMNIROUTE_TIMEOUT", "220"))
+ai-gateway_RETRY_GAP = int(os.environ.get("ai-gateway_RETRY_GAP", "5"))
+ai-gateway_MODELS = [m.strip() for m in os.environ.get("ai-gateway_MODELS", DEFAULT_MODEL_CHAIN).split(",") if m.strip()]
+ai-gateway_TIMEOUT = int(os.environ.get("ai-gateway_TIMEOUT", "220"))
 
 
 # ─── مانیتور مدل اصلی (هشدار مرگِ مدل / اتمام سهمیه) ─────────────────────────
-# به‌روزرسان هوشمند وضعیت هر مدل را در omniroute_fallback.json می‌نویسد
+# به‌روزرسان هوشمند وضعیت هر مدل را در ai-gateway_fallback.json می‌نویسد
 # (avoid_until + last_error). پنل آن را می‌خواند و اگر مدل اصلی از کار افتاده
 # باشد، هشدار بالای همهٔ صفحه‌ها نشان می‌دهد تا مدیر کلید تازه در امنی‌روت
 # ثبت کند؛ در این مدت تحلیل با مدل‌های جانشین ادامه می‌یابد.
@@ -98,13 +98,13 @@ def _configured_models():
                 line = line.strip()
                 if line.startswith("export "):
                     line = line[7:].strip()
-                if line.startswith("OMNIROUTE_MODELS="):
+                if line.startswith("ai-gateway_MODELS="):
                     vals = [m.strip() for m in line.split("=", 1)[1].split(",") if m.strip()]
                     if vals:
                         return vals
     except Exception:
         pass
-    return OMNIROUTE_MODELS or ["kiro/deepseek-3.2"]
+    return ai-gateway_MODELS or ["kiro/deepseek-3.2"]
 
 
 def _main_model():
@@ -118,7 +118,7 @@ def _model_state():
             sys.path.insert(0, APP_DIR)
         from updater_smart import _FALLBACK_STATE_FILE as path
     except Exception:
-        path = os.path.join(APP_DIR, "omniroute_fallback.json")
+        path = os.path.join(APP_DIR, "ai-gateway_fallback.json")
     try:
         with open(path, "r", encoding="utf-8") as f:
             data = json.load(f)
@@ -176,7 +176,7 @@ def model_alert_html(msg=""):
 def action_model_check():
     """یک پینگ سبک به مدل اصلی می‌زند و وضعیت را در پنل به‌روز می‌کند."""
     model = _main_model()
-    url = f"{OMNIROUTE_API_BASE}/v1/chat/completions"
+    url = f"{ai-gateway_API_BASE}/v1/chat/completions"
     body = json.dumps({
         "model": model,
         "messages": [{"role": "user", "content": "پینگ"}],
@@ -344,7 +344,7 @@ DEFAULT_PLANS = {
     "12m": {"days": 360, "amount": 2490000, "label": "۱۲ ماهه"},
 }
 
-PLANS_JSON = "/opt/bazarbanai/vip-api/plans.json"
+PLANS_JSON = "/opt/app/"
 
 
 def ensure_vip_tables():
@@ -1164,14 +1164,14 @@ SELECT ...
 
 
 def omni_chat(messages, max_tokens=900, temperature=0.5):
-    url = f"{OMNIROUTE_API_BASE}/v1/chat/completions"
+    url = f"{ai-gateway_API_BASE}/v1/chat/completions"
     errs = []
     try:
-        sys.path.insert(0, "/opt/bazarbanai/app-api")
+        sys.path.insert(0, "/opt/app/")
         from updater_smart import _build_model_chain, _mark_model_result
         models = _build_model_chain()
     except Exception:
-        models = list(OMNIROUTE_MODELS)
+        models = list(ai-gateway_MODELS)
     for model in models:
         body = json.dumps({
             "model": model,
@@ -1185,20 +1185,20 @@ def omni_chat(messages, max_tokens=900, temperature=0.5):
                 headers={"Content-Type": "application/json"},
                 method="POST",
             )
-            with urllib.request.urlopen(req, timeout=OMNIROUTE_TIMEOUT) as r:
+            with urllib.request.urlopen(req, timeout=ai-gateway_TIMEOUT) as r:
                 resp = json.loads(r.read().decode("utf-8"))
             content = (resp["choices"][0]["message"].get("content") or "").strip()
             if not content:
                 errs.append(f"{model}: پاسخ خالی")
                 _mark_model_result(model, False)
-                time.sleep(OMNIROUTE_RETRY_GAP)
+                time.sleep(ai-gateway_RETRY_GAP)
                 continue
             _mark_model_result(model, True)
             return content, None
         except Exception as e:
             errs.append(f"{model}: {str(e)[:120]}")
             _mark_model_result(model, False, getattr(e, "code", None), str(e))
-            time.sleep(OMNIROUTE_RETRY_GAP)
+            time.sleep(ai-gateway_RETRY_GAP)
     return None, " | ".join(errs) if errs else "no-model"
 
 

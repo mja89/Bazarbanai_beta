@@ -26,8 +26,6 @@ __pycache__/
 keystore.properties
 keystore/
 
-# SSH keys (never commit)
-serversshkey/
 work/
 work/firebase-service-account.json
 
@@ -49,7 +47,7 @@ server/app-api/.env
 # Logs and generated artifacts
 *.log
 logs/
-/server/prompts/
+# /server/prompts/
 
 # Heavy/generated files (added by cleanup guard)
 *.csv

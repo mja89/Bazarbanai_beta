@@ -15,7 +15,7 @@
 ۳) خلاصهٔ روزانه (daily_digest): آمار عملکرد روز + روایت مدل + درس‌های پیشنهادی.
 
 این ماژول عمداً مدل‌مستقل است: همه‌چیز در SQLite است، پس با تعویض مدل
-(یا مرگ یک provider) چیزی از بین نمی‌رود. هیچ وابستگی به OmniRoute ندارد؛
+(یا مرگ یک provider) چیزی از بین نمی‌رود. هیچ وابستگی به ai-gateway ندارد؛
 تابع‌های مدل‌خواه (مثل review/digest) یک callable به‌عنوان آرگومان می‌گیرند.
 """
 import json
@@ -25,7 +25,7 @@ import sqlite3
 import time
 from datetime import datetime, timedelta, timezone
 
-DB_PATH = os.environ.get("BAZARBAN_DB", "/opt/bazarbanai/data/bazarban.db")
+DB_PATH = os.environ.get("BAZARBAN_DB", "/opt/app/")
 TEHRAN_TZ = timezone(timedelta(hours=3, minutes=30))
 
 DAY_SECONDS = 86400

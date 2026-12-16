@@ -6,7 +6,7 @@ import re
 import sqlite3
 from datetime import datetime, timedelta, timezone
 
-DB_PATH = os.environ.get("BAZARBAN_DB") or "/opt/bazarbanai/data/bazarban.db"
+DB_PATH = os.environ.get("BAZARBAN_DB") or "/opt/app/"
 TF_MAP = {"m15": "15m", "h1": "1h", "h4": "4h", "1d": "1d", "1w": "1w"}
 SYMBOL_KEYS = {
     "gold18": "geram18",

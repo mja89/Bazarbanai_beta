@@ -1,7 +1,0 @@
-[Unit]
-Description=Bazarban Navasan market updater
-
-[Service]
-Type=oneshot
-WorkingDirectory=/opt/bazarbanai/app-api
-ExecStart=/opt/bazarbanai/venv/bin/python /opt/bazarbanai/app-api/navasan_updater.py

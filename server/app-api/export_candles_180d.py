@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """استخراج کندل ۱ساعته ۱۸۰ روز گذشته برای نمادهای اصلی و بسته‌بندی در ZIP.
 
-خروجی: /opt/bazarbanai/app-api/candles_180d.zip  (هر نماد یک CSV)
+خروجی: /opt/app/  (هر نماد یک CSV)
 ستون‌ها: datetime (UTC، YYYY-MM-DD HH:MM:SS), open, high, low, close, volume
 """
 import csv
@@ -14,7 +14,7 @@ import time
 import urllib.request
 import zipfile
 
-OUT_ZIP = "/opt/bazarbanai/app-api/candles_180d.zip"
+OUT_ZIP = "/opt/app/"
 WORK = "/tmp/candles_180d"
 DAYS = 180
 BINANCE_BASES = ["https://api.binance.com", "https://data-api.binance.vision",

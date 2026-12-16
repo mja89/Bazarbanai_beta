@@ -17,7 +17,7 @@ from db_helper import update_section
 from db_schema import get_db, init_db
 
 ENV_FILE = "/root/.bazarban_navasan.env"
-STATE_FILE = "/opt/bazarbanai/data/navasan_state.json"
+STATE_FILE = "/opt/app/"
 API_URL = "http://api.navasan.tech/latest/"
 MAX_PER_KEY = 120
 THROTTLE_SEC = 420

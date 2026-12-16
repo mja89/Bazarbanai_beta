@@ -9,7 +9,7 @@ import java.util.Locale
 
 object CryptoMarketApi {
 
-    private const val API_URL = "http://api.example.com:9000/prices/crypto"
+    private const val API_URL = "https://api.example.com"
 
     suspend fun getCryptoMarketData(): Result<List<CryptoMarketItem>> =
         withContext(Dispatchers.IO) {

@@ -20,7 +20,7 @@ data class KlineResponse(
 
 object KlineApi {
 
-    private const val API_URL = "http://api.example.com:9000/klines"
+    private const val API_URL = "https://api.example.com"
 
     val TIMEFRAMES = listOf("1m", "5m", "15m", "1h", "4h", "1d", "1w")
 

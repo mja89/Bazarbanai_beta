@@ -19,8 +19,8 @@ import sys
 import time
 from datetime import datetime, timedelta, timezone
 
-DB_PATH = os.environ.get("BAZARBAN_DB", "/opt/bazarbanai/data/bazarban.db")
-OUT_PATH = os.environ.get("BAZARBAN_ENGINE_REPORT", "/opt/bazarbanai/data/engine_report.json")
+DB_PATH = os.environ.get("BAZARBAN_DB", "/opt/app/")
+OUT_PATH = os.environ.get("BAZARBAN_ENGINE_REPORT", "/opt/app/")
 TEHRAN = timezone(timedelta(hours=3, minutes=30))
 WIN = {"TP1_HIT", "TP2_HIT"}
 LOSS = {"SL_HIT"}

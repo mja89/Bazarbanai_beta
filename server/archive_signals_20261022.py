@@ -3,8 +3,8 @@ import os
 import sqlite3
 import time
 
-DB = os.environ.get("BAZARBAN_DB", "/opt/bazarbanai/data/bazarban.db")
-BACKUP_DIR = os.environ.get("BAZARBAN_BACKUP_DIR", "/opt/bazarbanai/backup")
+DB = os.environ.get("BAZARBAN_DB", "/opt/app/")
+BACKUP_DIR = os.environ.get("BAZARBAN_BACKUP_DIR", "/opt/app/")
 BACKUP_FILE = os.path.join(BACKUP_DIR, "bazarban-pre-signal-reset-20261022.db")
 MANIFEST_FILE = os.path.join(BACKUP_DIR, "archive_manifest_20261022.json")
 MARKETS = ["crypto_futures", "crypto_spot", "forex", "tehran"]

@@ -1,3 +1,4 @@
+import os
 API_URL = (
     "https://api.tgju.org/v1/market/tmp?"
     "keys=price_dollar_rl,price_eur,price_aed,price_try,"
@@ -5,14 +6,14 @@ API_URL = (
     "price_tether,"
     "oil,oil_brent"
 )
-OUTPUT_FILE = "/opt/bazarbanai/app-api/market.json"
-TMP_FILE = "/opt/bazarbanai/app-api/market.json.tmp"
+OUTPUT_FILE = os.environ.get("MARKET_OUTPUT_FILE", "market.json")
+TMP_FILE = os.environ.get("MARKET_TMP_FILE", "market.json.tmp")
 TIMEOUT = 20
 HEADERS = {
     "User-Agent": "Mozilla/5.0",
     "Accept": "application/json"
 }
-LOG_FILE = "/opt/bazarbanai/app-api/logs/updater.log"
+LOG_FILE = os.environ.get("UPDATER_LOG_FILE", "logs/updater.log")
 
 # ارز دیجیتال — منبع اصلی: Binance (تایکر ۲۴ ساعته همه نمادها، بدون نیاز به کلید)
 BINANCE_BASES = [
@@ -30,8 +31,8 @@ EXCLUDE_BASES = {
 
 # فارکس — نرخ و تغییر ۲۴ ساعته (یاهو اصلی → Twelve Data پشتیبان → CDN آخرین راه)
 TWELVEDATA_API_KEY = "ba6af4151b5443909ae5e752da09fa3d"
-FOREX_OUTPUT_FILE = "/opt/bazarbanai/app-api/forex.json"
-FOREX_LOG_FILE = "/opt/bazarbanai/app-api/logs/forex_updater.log"
+FOREX_OUTPUT_FILE = os.environ.get("FOREX_OUTPUT_FILE", "forex.json")
+FOREX_LOG_FILE = os.environ.get("FOREX_LOG_FILE", "logs/forex_updater.log")
 # (جفت‌ارز, نماد یاهو, نماد Twelve Data, نام فارسی)
 FOREX_PAIRS = [
     ("EUR/USD", "EURUSD=X", "EUR/USD", "یورو/دلار"),
@@ -62,9 +63,9 @@ VS_CURRENCY = "usd"
 ORDER = "market_cap_desc"
 PER_PAGE = 250
 PAGE = 1
-CRYPTO_OUTPUT_FILE = "/opt/bazarbanai/app-api/crypto.json"
-CRYPTO_LOG_FILE = "/opt/bazarbanai/app-api/logs/crypto_updater.log"
+CRYPTO_OUTPUT_FILE = os.environ.get("CRYPTO_OUTPUT_FILE", "crypto.json")
+CRYPTO_LOG_FILE = os.environ.get("CRYPTO_LOG_FILE", "logs/crypto_updater.log")
 
 # قیمت تومانی و دلاری ارزهای دیجیتال برای داشبورد
-PERSIAN_PRICE_CRYPTO_FILE = "/opt/bazarbanai/app-api/crypto_market.json"
-PERSIAN_PRICE_CRYPTO_LOG = "/opt/bazarbanai/app-api/logs/persian_price_crypto_updater.log"
+PERSIAN_PRICE_CRYPTO_FILE = os.environ.get("CRYPTO_MARKET_FILE", "crypto_market.json")
+PERSIAN_PRICE_CRYPTO_LOG = os.environ.get("CRYPTO_MARKET_LOG", "logs/persian_price_crypto_updater.log")

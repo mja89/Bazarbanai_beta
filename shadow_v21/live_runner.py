@@ -8,10 +8,10 @@ import sys
 import time
 from datetime import datetime, timezone
 
-APP_DIR = os.environ.get("BAZARBAN_APP_DIR", "/opt/bazarbanai/app-api")
-WORK_DIR = os.environ.get("SHADOW_WORK", "/opt/bazarbanai/rescue/shadow_v21_work")
+APP_DIR = os.environ.get("BAZARBAN_APP_DIR", "/opt/app/")
+WORK_DIR = os.environ.get("SHADOW_WORK", "/opt/app/")
 os.environ["DISABLE_FCM"] = "1"
-os.environ.setdefault("BAZARBAN_DB", "/opt/bazarbanai/rescue/snapshot/research.db")
+os.environ.setdefault("BAZARBAN_DB", "/opt/app/")
 sys.path.insert(0, APP_DIR)
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 

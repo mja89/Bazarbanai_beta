@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-آپدیتر تحلیل هوشمند (OmniRoute)
+آپدیتر تحلیل هوشمند (ai-gateway)
 ================================
 هر ۳۰ دقیقه اجرا می‌شود توسط systemd timer.
 داده‌ها را از JSONهای آپدیترهای دیگر می‌خواند،
@@ -49,8 +49,8 @@ import learning
 from chat_memory import manager_notes_block
 from model_chain import DEFAULT_MODEL_CHAIN
 
-LOG_FILE = "/opt/bazarbanai/app-api/logs/smart_updater.log"
-DATA_DIR = "/opt/bazarbanai/app-api"
+LOG_FILE = "/opt/app/"
+DATA_DIR = "/opt/app/"
 SNAPSHOTS_FILE = os.path.join(DATA_DIR, "smart_snapshots.json")
 STATE_FILE = os.path.join(DATA_DIR, "smart_state.json")
 MAX_SNAPSHOTS = 5
@@ -65,13 +65,13 @@ NEWS_TRIGGERS = (
     "کاهش نرخ", "افزایش نرخ", "استعفا", "ترور", "آتش‌بس",
 )
 
-OMNIROUTE_API_BASE = os.environ.get("OMNIROUTE_API_BASE", "http://127.0.0.1:20128").strip().rstrip("/")
-OMNIROUTE_MODEL = os.environ.get("OMNIROUTE_MODEL", "kiro/deepseek-3.2").strip()
-OMNIROUTE_API_KEY = os.environ.get("OMNIROUTE_API_KEY", "").strip()
-OMNIROUTE_ENABLED = os.environ.get("OMNIROUTE_ENABLED", "1").strip() not in ("", "0", "false", "False", "no")
-OMNIROUTE_MODELS = [m.strip() for m in os.environ.get("OMNIROUTE_MODELS", DEFAULT_MODEL_CHAIN).split(",") if m.strip()]
-OMNIROUTE_EXCLUDE_PROVIDERS = set(
-    p.strip() for p in os.environ.get("OMNIROUTE_EXCLUDE_PROVIDERS", "openrouter").split(",") if p.strip())
+ai-gateway_API_BASE = os.environ.get("ai-gateway_API_BASE", "http://127.0.0.1:PORT").strip().rstrip("/")
+ai-gateway_MODEL = os.environ.get("ai-gateway_MODEL", "kiro/deepseek-3.2").strip()
+ai-gateway_API_KEY = os.environ.get("ai-gateway_API_KEY", "").strip()
+ai-gateway_ENABLED = os.environ.get("ai-gateway_ENABLED", "1").strip() not in ("", "0", "false", "False", "no")
+ai-gateway_MODELS = [m.strip() for m in os.environ.get("ai-gateway_MODELS", DEFAULT_MODEL_CHAIN).split(",") if m.strip()]
+ai-gateway_EXCLUDE_PROVIDERS = set(
+    p.strip() for p in os.environ.get("ai-gateway_EXCLUDE_PROVIDERS", "openrouter").split(",") if p.strip())
 
 os.makedirs(os.path.dirname(LOG_FILE), exist_ok=True)
 logging.basicConfig(
@@ -525,7 +525,7 @@ def collect_market_data():
 
     try:
         import sqlite3
-        conn = sqlite3.connect("/opt/bazarbanai/data/bazarban.db")
+        conn = sqlite3.connect("/opt/app/")
         conn.row_factory = sqlite3.Row
         for row in conn.execute("SELECT symbol, name, lastPrice, lastPriceChangePercent, closePrice, closePriceChangePercent FROM stock WHERE closePrice > 0 ORDER BY tradeValue DESC LIMIT 30"):
             data[f"stock_{row['symbol']}"] = {
@@ -1378,12 +1378,12 @@ def _default_chat_headers(api_key):
 
 # ─────────── فالبک پویا: هر مدل سالمِ OpenRouter ───────────
 
-# کاتالوگ مدل‌های رایگان OpenRouter از خودِ OmniRoute استخراج می‌شود و در
+# کاتالوگ مدل‌های رایگان OpenRouter از خودِ ai-gateway استخراج می‌شود و در
 # `openrouter_free_models.json` ذخیره می‌گردد (۱۵ مدل فعلی). چون مدل‌های
 # `:free` ناپایدارند (ظرفیت مشترک و دائماً تغییر می‌کنند)، هیچ‌بار نباید به
 # چند مدل ثابت تکیه کرد: هر اجرا فهرست را می‌چرخاند تا مدلی که قبلاً جواب
 # داده اول امتحان شود و بقیه به‌ترتیب بعد می‌آیند.
-_FALLBACK_STATE_FILE = os.path.join(DATA_DIR, "omniroute_fallback.json")
+_FALLBACK_STATE_FILE = os.path.join(DATA_DIR, "ai-gateway_fallback.json")
 _PROVIDER_MODELS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                "provider_models.json")
 
@@ -1410,7 +1410,7 @@ def _save_fallback_state(state):
 def _provider_models():
     """همهٔ مدل‌های providerهای فعال با پیشوند کامل.
 
-    `provider_models.json` از جدول `model_capabilities` خودِ OmniRoute ساخته
+    `provider_models.json` از جدول `model_capabilities` خودِ ai-gateway ساخته
     می‌شود (نه دستی)، پس provider جدیدی که مدیر اضافه کند خودکار پوشش داده
     می‌شود. ترتیب: مدل‌های سبک/رایگان هر provider اول (سریع‌تر و پایدارتر).
     """
@@ -1478,19 +1478,19 @@ def _build_model_chain():
         return (model or "").split("/", 1)[0]
 
     # ۱) مدل‌های خواسته‌شدهٔ مدیر (در صورت معتبر بودن) با حذف providerهای ممنوع
-    primary_raw = list(OMNIROUTE_MODELS) if OMNIROUTE_MODELS else [OMNIROUTE_MODEL]
+    primary_raw = list(ai-gateway_MODELS) if ai-gateway_MODELS else [ai-gateway_MODEL]
     primary = [m for m in primary_raw
-               if m not in avoid and _prov(m) not in OMNIROUTE_EXCLUDE_PROVIDERS]
+               if m not in avoid and _prov(m) not in ai-gateway_EXCLUDE_PROVIDERS]
 
     # ۲) مدل‌های سالمِ اخیر
     healthy = [m for m in _learned_models()
-               if _prov(m) not in OMNIROUTE_EXCLUDE_PROVIDERS]
+               if _prov(m) not in ai-gateway_EXCLUDE_PROVIDERS]
 
     # ۳) بقیهٔ مدل‌های همهٔ providerهای فعال (به‌جز providerهای ممنوع)
     skipped = set(healthy) | set(primary_raw)
     rest = [m for m in _provider_models()
             if m not in skipped and m not in avoid
-            and _prov(m) not in OMNIROUTE_EXCLUDE_PROVIDERS]
+            and _prov(m) not in ai-gateway_EXCLUDE_PROVIDERS]
 
     chain = []
     seen = set()
@@ -1529,10 +1529,10 @@ def _mark_model_result(model, ok, http_code=None, error_text=None):
     _save_fallback_state(state)
 
 
-def call_omniroute(prompt):
-    if not OMNIROUTE_ENABLED:
+def call_ai-gateway(prompt):
+    if not ai-gateway_ENABLED:
         return None
-    url = f"{OMNIROUTE_API_BASE}/v1/chat/completions"
+    url = f"{ai-gateway_API_BASE}/v1/chat/completions"
     models = _build_model_chain()
     attempts = [
         {"max_tokens": 16384},
@@ -1551,7 +1551,7 @@ def call_omniroute(prompt):
                 **extra,
             }).encode("utf-8")
             try:
-                req = urllib.request.Request(url, data=body, headers=_default_chat_headers(OMNIROUTE_API_KEY))
+                req = urllib.request.Request(url, data=body, headers=_default_chat_headers(ai-gateway_API_KEY))
                 with urllib.request.urlopen(req, timeout=180) as r:
                     resp = json.loads(r.read().decode("utf-8"))
                 _msg = (resp.get("choices") or [{}])[0].get("message") or {}
@@ -1562,13 +1562,13 @@ def call_omniroute(prompt):
             except Exception as e:
                 code = getattr(e, "code", None)
                 last_error = e
-                logging.warning("OmniRoute model=%s attempt=%s failed: %s", model, extra, e)
+                logging.warning("ai-gateway model=%s attempt=%s failed: %s", model, extra, e)
                 _mark_model_result(model, False, code, str(e))
                 # فقط خطای ۴۰۰ (درخواست نامعتبر) ممکن است با تنظیم دیگر درست
                 # شود؛ برای سهمیه/احراز هویت/تایم‌اوت، دوباره‌زدن بی‌فایده است.
                 if code != 400:
                     break
-    logging.error("OmniRoute gave up after models=%s: %s", models, last_error)
+    logging.error("ai-gateway gave up after models=%s: %s", models, last_error)
     return None
 
 
@@ -1802,12 +1802,12 @@ def _signal_busy(stale=600):
 
 
 def _wait_for_signal_lock(max_wait=180, poll=5):
-    """منتظر آزاد شدن تحلیل سیگنال می‌ماند تا OmniRoute هم‌زمان با آن اجرا نشود."""
+    """منتظر آزاد شدن تحلیل سیگنال می‌ماند تا ai-gateway هم‌زمان با آن اجرا نشود."""
     started = time.time()
     while time.time() - started < max_wait:
         if not _signal_busy():
             return True
-        logging.info("signal analysis pending/running, waiting %ds before OmniRoute", poll)
+        logging.info("signal analysis pending/running, waiting %ds before ai-gateway", poll)
         time.sleep(poll)
     logging.warning("signal still busy after %ds, proceeding anyway", max_wait)
     return False
@@ -1870,7 +1870,7 @@ def main():
         except Exception:
             pass
         try:
-            result = call_omniroute(prompt)
+            result = call_ai-gateway(prompt)
         finally:
             try:
                 os.remove(SMART_LOCK_FILE)
@@ -1878,14 +1878,14 @@ def main():
                 pass
 
         if not result:
-            logging.error("OmniRoute returned no response")
+            logging.error("ai-gateway returned no response")
             return
 
         overview = _enforce_overview_template(result.get("overview", ""))
         analysis = result.get("analysis", [])
 
         if not analysis:
-            logging.error("OmniRoute returned no analysis items")
+            logging.error("ai-gateway returned no analysis items")
             return
 
         main_count = sum(1 for a in analysis
@@ -1900,7 +1900,7 @@ def main():
             except Exception:
                 pass
             try:
-                retry = call_omniroute(prompt)
+                retry = call_ai-gateway(prompt)
             finally:
                 try:
                     os.remove(SMART_LOCK_FILE)

@@ -101,7 +101,7 @@ for fn, name, title, src in (
         w(name, title, "", "[داده‌ای برای رندر نبود — ممکن است هیچ معاملهٔ بررسی‌نشده‌ای وجود نداشته باشد]", src)
 
 # ── ۵) چت پنل مدیریت + ۶) استخراج درس (panel.py) ────────────────────────
-sys.path.insert(0, "/opt/bazarbanai/panel")
+sys.path.insert(0, "./")
 try:
     import panel as P
     P.ensure_chat_tables()

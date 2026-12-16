@@ -1,9 +1,0 @@
-[Unit]
-Description=App API Smart Analysis Updater
-After=network.target
-
-[Service]
-Type=oneshot
-WorkingDirectory=/opt/bazarbanai/app-api
-EnvironmentFile=-/opt/bazarbanai/app-api/.env
-ExecStart=/opt/bazarbanai/venv/bin/python3 /opt/bazarbanai/app-api/updater_smart.py

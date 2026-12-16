@@ -14,7 +14,7 @@
     GET  /signals/crypto      → سیگنال‌های لحظه‌ای کریپتو (VIP)
     GET  /signals/forex       → سیگنال‌های لحظه‌ای فارکس (VIP)
     GET  /signals/tehran      → سیگنال‌های بازار تهران (VIP)
-    GET  /signals/smart       → تحلیل هوشمند (OmniRoute)
+    GET  /signals/smart       → تحلیل هوشمند (ai-gateway)
     GET  /signals/history     → تاریخچه سیگنال‌ها
     GET  /vip_status          → وضعیت VIP + توکن امضا شده
     GET  /vip_verify          → بازبینی توکن VIP (ضد مود)
@@ -23,7 +23,7 @@
     GET  /health              → سلامت سرور
     GET  /version             → نسخه سرور
 """
-# محدودسازی نخ‌های کتابخانه‌های برداری: سرور تک‌هسته‌ای است و xray اولویت دارد
+# تنظیم محدودیت نخ‌های کتابخانه‌های عددی
 import os as _os
 _os.environ.setdefault("OMP_NUM_THREADS", "1")
 _os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
@@ -48,8 +48,8 @@ from urllib.error import HTTPError
 
 PORT = 9000
 DATA_DIR = os.path.dirname(os.path.abspath(__file__))
-VIP_DATA_DIR = os.environ.get("VIP_DATA_DIR", "/opt/bazarbanai/vip-api")
-DB_DIR = "/opt/bazarbanai/data"
+VIP_DATA_DIR = os.environ.get("VIP_DATA_DIR", "/opt/app/")
+DB_DIR = "/opt/app/"
 # مسیر DB قابل جایگزینی با BAZARBAN_DB (هماهنگ با learning و panel) تا تست و
 # بکاپ روی کپی دیتابیس ممکن باشد؛ نبود متغیر = رفتار تولیدی دست‌نخورده
 DB_PATH = os.environ.get("BAZARBAN_DB") or os.path.join(DB_DIR, "bazarban.db")
@@ -59,20 +59,20 @@ CLIENT_DB_PATH = os.path.join(DB_DIR, "bazarban_client.db")
 STOCK_DB_PATH = os.path.join(DB_DIR, "bazarban_stock.db")
 VIP_SECRET = os.environ.get("VIP_SECRET", "bazarban-vip-secret-2026-k6x9m2p")
 
-FILE = "/opt/bazarbanai/app-api/market.json"
-CRYPTO_FILE = "/opt/bazarbanai/app-api/crypto.json"
-FOREX_FILE = "/opt/bazarbanai/app-api/forex.json"
-CRYPTO_MARKET_FILE = "/opt/bazarbanai/app-api/crypto_market.json"
-SIGNAL_FILE = "/opt/bazarbanai/app-api/signals.json"
-HISTORY_FILE = "/opt/bazarbanai/app-api/signals_history.json"
+FILE = "/opt/app/"
+CRYPTO_FILE = "/opt/app/"
+FOREX_FILE = "/opt/app/"
+CRYPTO_MARKET_FILE = "/opt/app/"
+SIGNAL_FILE = "/opt/app/"
+HISTORY_FILE = "/opt/app/"
 
 VIP_CODES_FILE = os.path.join(VIP_DATA_DIR, "vip_codes.json")
 VIP_USED_FILE = os.path.join(VIP_DATA_DIR, "used_vip_codes.json")
 VIP_PLANS_FILE = os.path.join(VIP_DATA_DIR, "plans.json")
 VIP_PENDING_FILE = os.path.join(VIP_DATA_DIR, "pending_codes.json")
 
-# راز مشترک ربات برای تأیید/رد (هدر Authorization: Bearer <BOT_API_SECRET>)
-BOT_API_SECRET = os.environ.get("BOT_API_SECRET", "bazarban-bot-secret-2026")
+# راز مشترک ربات برای تأیید/رد
+BOT_API_SECRET = os.environ.get("BOT_API_SECRET", "")
 
 # اعلان تلگرام به ادمین — از سرور مستقیم ارسال می‌شود
 TELEGRAM_BOT_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "8645951671:AAE4SW_Q2RNJgLNsA_ZR1ZLR_WK9DRBUATY")
@@ -87,11 +87,11 @@ import learning
 import auth_otp
 import lbank_source
 
-OMNIROUTE_API_BASE = os.environ.get("OMNIROUTE_API_BASE", "http://127.0.0.1:20128").strip().rstrip("/")
-OMNIROUTE_MODEL = os.environ.get("OMNIROUTE_MODEL", "kiro/deepseek-3.2").strip()
-OMNIROUTE_API_KEY = os.environ.get("OMNIROUTE_API_KEY", "").strip()
-OMNIROUTE_ENABLED = os.environ.get("OMNIROUTE_ENABLED", "1").strip() not in ("", "0", "false", "False", "no")
-OMNIROUTE_MODELS = [m.strip() for m in os.environ.get("OMNIROUTE_MODELS", DEFAULT_MODEL_CHAIN).split(",") if m.strip()]
+ai-gateway_API_BASE = os.environ.get("ai-gateway_API_BASE", "http://127.0.0.1:PORT").strip().rstrip("/")
+ai-gateway_MODEL = os.environ.get("ai-gateway_MODEL", "kiro/deepseek-3.2").strip()
+ai-gateway_API_KEY = os.environ.get("ai-gateway_API_KEY", "").strip()
+ai-gateway_ENABLED = os.environ.get("ai-gateway_ENABLED", "1").strip() not in ("", "0", "false", "False", "no")
+ai-gateway_MODELS = [m.strip() for m in os.environ.get("ai-gateway_MODELS", DEFAULT_MODEL_CHAIN).split(",") if m.strip()]
 SMART_CACHE_SECONDS = 1800
 _smart_cache = {"ts": 0, "data": None}
 
@@ -261,7 +261,7 @@ _TF_MS = {"1m": 60 * 1000, "5m": 5 * 60 * 1000,
 # فارکس: پنجرهٔ انتظار ورود طولانی‌تر (۶ تا ۱۲ کندل) تا سفارش لیمیت ریتست
 # پیش از رسیدن به انقضا فرصت پر شدن داشته باشد.
 FOREX_WAIT_BARS = {"15m": 16, "1h": 12, "4h": 6}
-# کف کیفیت موتورها برای عبور به دروازهٔ مدل (OmniRoute)
+# کف کیفیت موتورها برای عبور به دروازهٔ مدل (ai-gateway)
 SIGNAL_MIN_ENGINE_QUALITY = 0.55
 # ضریب نزدیک‌کردن نقطهٔ ورود لیمیت فارکس به قیمت لحظه‌ای
 # (۰ = ریتست دقیق، ۱ = قیمت بازار)
@@ -5570,7 +5570,7 @@ def _signal_emission_loop():
                 ), flush=True)
         except Exception:
             pass
-        # قفل فایل برای جلوگیری از همپوشانی با OmniRoute
+        # قفل فایل برای جلوگیری از همپوشانی با ai-gateway
         _lock_path = "/tmp/bazarban_signal.lock"
         try:
             with open(_lock_path, "w") as _lf:
@@ -5808,7 +5808,7 @@ def _signal_health():
     }
 
 
-# ─────────────────────── Smart Signal (OmniRoute) ───────────────────────
+# ─────────────────────── Smart Signal (ai-gateway) ───────────────────────
 
 def _load_json_file(path):
     try:
@@ -6134,15 +6134,15 @@ def _default_chat_headers(api_key):
     return headers
 
 
-def call_omniroute(prompt):
-    if not OMNIROUTE_ENABLED:
+def call_ai-gateway(prompt):
+    if not ai-gateway_ENABLED:
         return None
-    url = f"{OMNIROUTE_API_BASE}/v1/chat/completions"
+    url = f"{ai-gateway_API_BASE}/v1/chat/completions"
     try:
         from updater_smart import _build_model_chain, _mark_model_result
         models = _build_model_chain()
     except Exception:
-        models = list(OMNIROUTE_MODELS) if OMNIROUTE_MODELS else [OMNIROUTE_MODEL]
+        models = list(ai-gateway_MODELS) if ai-gateway_MODELS else [ai-gateway_MODEL]
     attempts = [
         {"max_tokens": 16384},
         {},
@@ -6160,7 +6160,7 @@ def call_omniroute(prompt):
                 **extra,
             }).encode("utf-8")
             try:
-                req = urllib.request.Request(url, data=body, headers=_default_chat_headers(OMNIROUTE_API_KEY))
+                req = urllib.request.Request(url, data=body, headers=_default_chat_headers(ai-gateway_API_KEY))
                 with urllib.request.urlopen(req, timeout=180) as r:
                     resp = json.loads(r.read().decode("utf-8"))
                 _msg = (resp.get("choices") or [{}])[0].get("message") or {}
@@ -6180,7 +6180,7 @@ def call_omniroute(prompt):
     return None
 
 
-def _save_smart_from_omniroute(analysis, now_str, overview="", market_data=None):
+def _save_smart_from_ai-gateway(analysis, now_str, overview="", market_data=None):
     try:
         from updater_smart import save_to_db, save_snapshot, score_sentiment, calc_position_suggestion, fetch_daily_news
         news_list = fetch_daily_news()
@@ -6278,7 +6278,7 @@ def get_smart_signals():
         if not market_data:
             return {"success": False, "error": "داده‌ای در دسترس نیست"}
         prompt = build_smart_prompt(market_data)
-        result = call_omniroute(prompt)
+        result = call_ai-gateway(prompt)
         if not result or "analysis" not in result:
             return {"success": False, "error": "پاسخ AI نامعتبر"}
         from updater_smart import score_sentiment, calc_position_suggestion, fetch_daily_news
@@ -6332,7 +6332,7 @@ def get_smart_signals():
             os.replace(tmp2, HISTORY_FILE)
         except Exception:
             pass
-        _save_smart_from_omniroute(result["analysis"], now_str, result.get("overview", ""), market_data)
+        _save_smart_from_ai-gateway(result["analysis"], now_str, result.get("overview", ""), market_data)
         return output
     except Exception as e:
         return {"success": False, "error": str(e)}

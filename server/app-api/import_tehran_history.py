@@ -95,7 +95,7 @@ def parse_num(v):
 
 
 def main():
-    src = sys.argv[1] if len(sys.argv) > 1 else "/opt/bazarbanai/tehran-chart"
+    src = sys.argv[1] if len(sys.argv) > 1 else "/opt/app/"
     if not os.path.isdir(src):
         print(f"پوشه پیدا نشد: {src}")
         return 1

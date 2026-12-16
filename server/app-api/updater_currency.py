@@ -17,8 +17,8 @@ from urllib.error import HTTPError
 
 from db_helper import update_section
 
-LOG_FILE = "/opt/bazarbanai/app-api/logs/currency_updater.log"
-DATA_DIR = "/opt/bazarbanai/app-api"
+LOG_FILE = "/opt/app/"
+DATA_DIR = "/opt/app/"
 API_URL = "https://api.exchangerate-api.com/v4/latest/USD"
 
 CURRENCY_NAMES_FA = {

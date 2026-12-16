@@ -33,12 +33,12 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import learning as L  # noqa: E402
 from model_chain import DEFAULT_MODEL_CHAIN  # noqa: E402
 
-OMNIROUTE_API_BASE = os.environ.get("OMNIROUTE_API_BASE", "http://127.0.0.1:20128").strip().rstrip("/")
-OMNIROUTE_API_KEY = os.environ.get("OMNIROUTE_API_KEY", "").strip()
-OMNIROUTE_ENABLED = os.environ.get("OMNIROUTE_ENABLED", "1").strip() not in ("", "0", "false", "False", "no")
-OMNIROUTE_MODELS = [m.strip() for m in os.environ.get("OMNIROUTE_MODELS", DEFAULT_MODEL_CHAIN).split(",") if m.strip()]
-OMNIROUTE_TIMEOUT = int(os.environ.get("OMNIROUTE_TIMEOUT", "220"))
-RETRY_GAP = int(os.environ.get("OMNIROUTE_RETRY_GAP", "5"))
+ai-gateway_API_BASE = os.environ.get("ai-gateway_API_BASE", "http://127.0.0.1:PORT").strip().rstrip("/")
+ai-gateway_API_KEY = os.environ.get("ai-gateway_API_KEY", "").strip()
+ai-gateway_ENABLED = os.environ.get("ai-gateway_ENABLED", "1").strip() not in ("", "0", "false", "False", "no")
+ai-gateway_MODELS = [m.strip() for m in os.environ.get("ai-gateway_MODELS", DEFAULT_MODEL_CHAIN).split(",") if m.strip()]
+ai-gateway_TIMEOUT = int(os.environ.get("ai-gateway_TIMEOUT", "220"))
+RETRY_GAP = int(os.environ.get("ai-gateway_RETRY_GAP", "5"))
 
 REVIEW_LIMIT = int(os.environ.get("BAZARBAN_REVIEW_LIMIT", "6"))
 JUNK_MARKERS = (
@@ -64,22 +64,22 @@ TEHRAN = timezone(timedelta(hours=3, minutes=30))
 
 def omni(prompt, system="", max_tokens=700, temperature=0.2, task="learn"):
     """فراخوانی زنجیرهٔ مدل‌ها؛ مدل موفق + زمان + وضعیت برای گزارش ثبت می‌شود."""
-    if not OMNIROUTE_ENABLED:
-        return None, "OMNIROUTE_DISABLED", ""
-    url = f"{OMNIROUTE_API_BASE}/v1/chat/completions"
+    if not ai-gateway_ENABLED:
+        return None, "ai-gateway_DISABLED", ""
+    url = f"{ai-gateway_API_BASE}/v1/chat/completions"
     msgs = ([{"role": "system", "content": system}] if system else []) + [{"role": "user", "content": prompt}]
     last = ""
-    for model in OMNIROUTE_MODELS:
+    for model in ai-gateway_MODELS:
         body = json.dumps({"model": model, "messages": msgs, "max_tokens": max_tokens,
                            "temperature": temperature}).encode("utf-8")
         t0 = time.time()
         try:
             req = urllib.request.Request(url, data=body, headers={
                 "Content-Type": "application/json",
-                "Authorization": f"Bearer {OMNIROUTE_API_KEY}",
+                "Authorization": f"Bearer {ai-gateway_API_KEY}",
                 "User-Agent": "BazarBan/learn/1.0",
             })
-            with urllib.request.urlopen(req, timeout=OMNIROUTE_TIMEOUT) as r:
+            with urllib.request.urlopen(req, timeout=ai-gateway_TIMEOUT) as r:
                 data = json.loads(r.read().decode("utf-8"))
             text = (data["choices"][0]["message"].get("content") or "").strip()
             dt = time.time() - t0

@@ -9,8 +9,8 @@
 
 متغیرهای محیطی:
     TELEGRAM_BOT_TOKEN   توکن ربات
-    VIP_API_BASE         آدرس سرور (پیش‌فرض: http://localhost:9000)
-    VIP_BOT_API_SECRET   راز مشترک (باید برابر BOT_API_SECRET سرور باشد)
+    VIP_API_BASE         آدرس سرور (پیش‌فرض: http://localhost:PORT)
+    VIP_BOT_API_SECRET   راز مشترک
 """
 import os
 import sys
@@ -21,8 +21,8 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(mess
 log = logging.getLogger("vip_bot")
 
 TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "8645951671:AAE4SW_Q2RNJgLNsA_ZR1ZLR_WK9DRBUATY")
-API_BASE = os.environ.get("VIP_API_BASE", "http://localhost:9000").rstrip("/")
-SECRET = os.environ.get("VIP_BOT_API_SECRET", "bazarban-bot-secret-2026")
+API_BASE = os.environ.get("VIP_API_BASE", "http://localhost:PORT").rstrip("/")
+SECRET = os.environ.get("VIP_BOT_API_SECRET", "")
 
 if not TOKEN:
     log.error("TELEGRAM_BOT_TOKEN تنظیم نشده است")

@@ -1,9 +1,0 @@
-[Unit]
-Description=Engine quality report every 6 hours
-
-[Timer]
-OnCalendar=*-*-* 00,06,12,18:05:00
-Persistent=true
-
-[Install]
-WantedBy=timers.target

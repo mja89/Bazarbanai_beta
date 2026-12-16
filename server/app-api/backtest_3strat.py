@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 import json, os, sys, time, sqlite3, datetime
-sys.path.insert(0, "/opt/bazarbanai/app-api")
+sys.path.insert(0, "/opt/app/")
 import server as S
 
-DB = os.environ.get("BAZARBAN_DB", "/opt/bazarbanai/data/bazarban.db")
+DB = os.environ.get("BAZARBAN_DB", "/opt/app/")
 MIDNIGHT_YESTERDAY = int(datetime.datetime(2026, 11, 8, tzinfo=datetime.timezone.utc).timestamp() * 1000)
 
 TIMEFRAMES = ["15m", "1h", "4h"]

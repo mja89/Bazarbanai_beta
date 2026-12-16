@@ -3,7 +3,7 @@ package ir.mjahmadi.bazarban.ai.utils
 object Constants {
     
     // سرور یکپارچه (پورت 9000)
-    const val BASE_URL = "http://api.example.com:9000"
+    const val BASE_URL = "https://api.example.com"
     
     // Auth
     const val AUTH_OTP_REQUEST_URL = "$BASE_URL/auth/otp/request"

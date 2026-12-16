@@ -8,7 +8,7 @@ import java.net.URL
 
 object TgjuApi {
 
-    private const val API_URL = "http://api.example.com:9000/prices"
+    private const val API_URL = "https://api.example.com"
 
     private val ICONS = mapOf(
         "price_dollar_rl" to "💵",

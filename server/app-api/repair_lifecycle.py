@@ -14,7 +14,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sqlite3
 
 DRY = "--dry-run" in sys.argv
-DB = os.environ.get("BAZARBAN_DB", "/opt/bazarbanai/data/bazarban.db")
+DB = os.environ.get("BAZARBAN_DB", "/opt/app/")
 ACTIVE = 30 * 24 * 3600 * 1000
 EMER = 14 * 24 * 3600 * 1000
 SUI_ID = "crypto_futures:SUI/USDT-BUY-1790525695854"

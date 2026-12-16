@@ -8,7 +8,7 @@ import java.net.URL
 
 object ForexApi {
 
-    private const val API_URL = "http://api.example.com:9000/forex"
+    private const val API_URL = "https://api.example.com"
 
     private val PAIRS = listOf(
         "EUR/USD" to "یورو/دلار",

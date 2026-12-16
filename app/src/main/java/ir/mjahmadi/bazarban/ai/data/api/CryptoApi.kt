@@ -8,7 +8,7 @@ import java.net.URL
 
 object CryptoApi {
 
-    private const val API_URL = "http://api.example.com:9000/crypto"
+    private const val API_URL = "https://api.example.com"
 
     private val NAME_FA = mapOf(
         "BTC" to "بیت‌کوین",

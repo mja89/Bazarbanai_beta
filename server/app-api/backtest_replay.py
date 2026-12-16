@@ -15,7 +15,7 @@
 معاملات بستهٔ شبیه‌سازی جدید با resultPnl معتبر درج می‌شوند. هیچ مدلی صدا
 زده نمی‌شود و سیگنال‌های لایو دست‌نخورده می‌مانند.
 
-اجرا:  BAZARBAN_DB=/opt/bazarbanai/data/bazarban.db python3 backtest_replay.py
+اجرا:  BAZARBAN_DB=/opt/app/ python3 backtest_replay.py
 """
 import json
 import os

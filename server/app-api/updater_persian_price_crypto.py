@@ -34,7 +34,7 @@ ASSETS = {
     "PEPE":  {"fa": "پپه",            "en": "Pepe",      "type": "crypto",     "tmn": "PEPETMN",  "usdt": "PEPEUSDT"},
 }
 
-PREV_FILE = "/opt/bazarbanai/app-api/crypto_market_prev.json"
+PREV_FILE = "/opt/app/"
 
 
 def fetch_wallex():
@@ -73,7 +73,7 @@ def save_prev(data):
             "price_toman": item["price_toman"],
             "price_usd": item["price_usd"],
         }
-    fd, tmp = tempfile.mkstemp(dir="/opt/bazarbanai/app-api")
+    fd, tmp = tempfile.mkstemp(dir="/opt/app/")
     with os.fdopen(fd, "w", encoding="utf-8") as f:
         json.dump(prev, f, ensure_ascii=False)
     os.replace(tmp, PREV_FILE)
@@ -129,7 +129,7 @@ def build(symbols, prev):
     binance_prices = {}
     binance_changes = {}
     try:
-        with open("/opt/bazarbanai/app-api/crypto.json", "r", encoding="utf-8") as f:
+        with open("/opt/app/", "r", encoding="utf-8") as f:
             bd = json.load(f)
         for sym, item in bd.get("data", {}).items():
             binance_prices[sym] = item.get("price", 0)

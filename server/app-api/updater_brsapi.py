@@ -15,8 +15,8 @@ from urllib.error import HTTPError
 
 from db_helper import update_section
 
-LOG_FILE = "/opt/bazarbanai/app-api/logs/stock_updater.log"
-DATA_DIR = "/opt/bazarbanai/app-api"
+LOG_FILE = "/opt/app/"
+DATA_DIR = "/opt/app/"
 API_KEY = "BZ769hqj2meLRBYJh8QPAGrk9MBgU7s3"
 API_URL = f"https://Api.BrsApi.ir/Tsetmc/AllSymbols.php?key={API_KEY}"
 
